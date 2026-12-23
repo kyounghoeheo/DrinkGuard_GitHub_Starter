@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>DrinkGuard · GitHub 시작하기</title>
+<style>
+:root{--ink:#182b31;--teal:#006459;--line:#d6e2df;--gray:#485e64;--muted:#eef5f2;--mono:Consolas,"SFMono-Regular",monospace}
+*{box-sizing:border-box}
+body{margin:0;background:#f1f5f4;color:var(--ink);font:16px/1.67 "Malgun Gothic","Apple SD Gothic Neo","Noto Sans CJK KR",sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+main{width:min(100% - 32px,950px);margin:32px auto}
+header{padding:27px 36px 32px;background:#103e40;color:#fff;border-radius:20px}
+.brand{display:flex;align-items:center;gap:12px;font:700 19px/1.25 Arial,sans-serif;letter-spacing:.2px;color:#a0e8cd}
+.brand small{margin-left:auto;font-size:12px;letter-spacing:1px;color:#c8e4dc}
+h1{font-size:clamp(26px,4vw,35px);letter-spacing:-1.2px;margin:15px 0 6px;line-height:1.4}
+header p{color:#d7eae6;margin:0;max-width:700px}
+nav{display:flex;gap:7px;padding:6px;border-radius:13px;background:#dfe9e6;margin:18px 0}
+button,input,select{color:inherit;font:inherit}
+button{cursor:pointer;border:none;font-weight:700}
+nav button{flex:1;padding:12px 5px;border-radius:9px;color:#365952;background:none}
+nav button[aria-pressed=true]{background:white;color:#00564f;box-shadow:0px 1px 4px #00291920}
+section,aside{padding:24px 30px;margin:12px 0;border:1px solid var(--line);border-radius:16px;background:white}
+h2{display:flex;align-items:flex-start;gap:13px;font-size:20px;letter-spacing:-.5px;margin:0 0 10px;line-height:1.45}
+.num{flex:none;display:inline-block;background:#def2e9;font:700 15px/30px var(--mono);text-align:center;color:var(--teal);border-radius:9px;width:34px}
+p{margin:7px 0;color:var(--gray)}
+ol{margin:9px 0 0;padding-left:22px}li{margin:4px 0}
+code,kbd{font-size:.93em;background:var(--muted);border-radius:5px;color:#11594b;padding:2px 5px;font-family:var(--mono)}
+kbd{border-bottom:2px solid #cedcd6}
+.snip{background:#122c31;padding:16px 17px;border-radius:10px;margin:13px 0;display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+pre{color:#ebfff7;word-break:normal;overflow-wrap:anywhere;white-space:pre-wrap;font:14px/1.75 var(--mono);margin:0;user-select:all}
+.copy{border:1px solid #56807d;background:#1e4544;color:#d6fff2;min-width:60px;flex:none;font-size:13px;padding:6px 7px;border-radius:7px}
+a{color:#00685d;text-underline-offset:3px}
+label{font-weight:bold}
+input,select{display:block;border:1px solid #abc3be;border-radius:8px;width:100%;padding:10px 12px;margin:7px 0;min-width:0;background:#fff}
+details{border-top:1px solid var(--line);margin-top:15px;padding-top:13px}
+summary{font-weight:700;color:var(--teal);cursor:pointer}
+.note,footer{font-size:14px;color:#526a70}
+footer{margin:23px auto;text-align:center;padding-bottom:24px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 3px}
+.actions a{background:#e5f4ed;padding:7px 12px;border-radius:7px;font-weight:bold;text-decoration:none}
+aside{background:#e9f3ee;border-color:#cadfd4}
+:focus-visible{outline:3px solid #cb8b14;outline-offset:3px}
+[hidden]{display:none!important}
+@media(max-width:600px){main{margin:14px auto}header,section,aside{padding:18px}h2{font-size:18px}.brand small{font-size:10px}.snip{flex-direction:column}.copy{align-self:flex-end}body{font-size:15px}nav button{font-size:14px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div class="brand"><svg width="30" height="33" viewBox="0 0 30 33" fill="none" aria-hidden="true"><path d="M3 8h24l-3 22H6L3 8ZM6 17c6-5 13 5 19 0M15 16 19 3h7" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.3"/></svg>DrinkGuard <small>GITHUB / 3인 팀</small></div>
+<h1>저장소 하나로 시작하기</h1>
+<p>가천대 온디바이스 AI 고급과정 · Windows와 VS Code 기준</p>
+</header>
+<nav aria-label="역할 선택">
+<button type="button" aria-pressed="true" id="owner-btn" aria-controls="owner">저장소 만드는 사람</button>
+<button type="button" aria-pressed="false" id="member-btn" aria-controls="member">초대받은 팀원</button>
+</nav>
+<div id="owner">
+<section>
+<h2><span class="num">01</span>프로젝트 폴더만 열기</h2>
+<p>압축을 모두 풀고 VS Code에서 <b>파일 → 폴더 열기</b>를 누르세요. <code>README.md</code>와 <code>.github</code>가 바로 보이는 <b>drinkguard-ai</b> 폴더를 선택하세요. 이 안내 파일은 폴더 밖에 둡니다.</p>
+<p class="note">Git이 처음이라면 <a href="https://git-scm.com/downloads/win" target="_blank" rel="noopener noreferrer">Git for Windows</a> 설치 후 VS Code를 다시 여세요. 이 단계에는 Python이나 API 키가 필요 없습니다.</p>
+</section>
+<section>
+<h2><span class="num">02</span>첫 커밋 만들기</h2>
+<p>VS Code에서 <b>터미널 → 새 터미널</b>을 열고 폴더 이름이 <code>drinkguard-ai</code>인지 확인하세요. 처음 압축을 푼 폴더에서 아래 세 줄을 한 번만 실행하세요.</p>
+<div class="snip"><pre>git init -b main
+git add .
+git commit -m "chore: initialize DrinkGuard team workspace"</pre><button type="button" class="copy">복사</button></div>
+<p class="note">출력에 <code>main</code>과 <code>root-commit</code>이 보이면 다음 단계로 가세요. 아직 GitHub에 올라가지는 않았습니다.</p>
+<details><summary>Author identity unknown 오류가 보여요</summary>
+<p>아래 따옴표 안을 본인 이름과 GitHub에 등록한 이메일로 바꾼 뒤 실행하세요. GitHub에서 제공한 비공개 커밋 이메일을 써도 됩니다. 이 폴더에만 적용됩니다.</p>
+<div class="snip"><pre>git config user.name "내 이름"
+git config user.email "내 GitHub 이메일"
+git commit -m "chore: initialize DrinkGuard team workspace"</pre></div>
+</details>
+</section>
+<section>
+<h2><span class="num">03</span>VS Code에서 비공개로 게시하기</h2>
+<ol>
+<li><kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>P</kbd>를 눌러 <b>Publish to GitHub</b>를 실행하세요. 한글 UI에서는 <b>GitHub에 게시</b>를 검색해 보세요.</li>
+<li>로그인 요청이 뜨면 본인 GitHub 계정으로 인증하세요. 개인 계정 아래에 <code>drinkguard-ai</code>라는 이름을 권장합니다. 이름이 이미 있으면 다른 이름으로 바꾸세요.</li>
+<li><b>Private</b>를 선택하세요. 게시 후 GitHub에서 저장소 상단의 자물쇠, <code>main</code> 브랜치와 README를 확인하세요.</li>
+</ol>
+<details><summary>게시 명령이 없거나 빈 저장소를 이미 만들었어요</summary>
+<p>먼저 <code>git remote -v</code>를 실행하세요. 이미 주소가 보이면 중복으로 추가하지 마세요. 주소가 없고, GitHub에 아직 저장소가 없다면 <a href="https://github.com/new" target="_blank" rel="noopener noreferrer">새 저장소</a>를 Private으로 만드세요. README, .gitignore, License는 모두 추가하지 않습니다.</p>
+<p>빈 저장소의 HTTPS 주소를 복사하고 아래 예시 주소를 교체하세요. 파일이 있는 다른 저장소라면 중단하고 주소를 확인하세요.</p>
+<div class="snip"><pre>git remote add origin https://github.com/OWNER/drinkguard-ai.git
+git push -u origin main</pre></div>
+</details>
+</section>
+<section>
+<h2><span class="num">04</span>팀원 두 명 초대하기</h2>
+<p>저장소의 <b>Settings → Collaborators → Add people</b>에서 각 팀원의 GitHub 아이디를 검색하고 계정이 맞는지 확인한 뒤 한 명씩 초대하세요. 두 사람이 수락하면 주소를 공유하세요.</p>
+</section>
+</div>
+<div id="member" hidden>
+<section>
+<h2><span class="num">01</span>초대 수락 후 팀 저장소 복제하기</h2>
+<ol>
+<li>초대받은 계정으로 GitHub에 로그인하고 초대를 수락하세요.</li>
+<li>팀 저장소의 <b>Code → HTTPS</b>에서 주소를 복사하세요.</li>
+<li>VS Code에서 <b>Ctrl + Shift + P → Git: Clone</b>을 선택하고 주소를 붙여넣으세요. 작업할 상위 폴더를 선택하고 다운로드가 끝나면 열기 버튼을 누르세요.</li>
+</ol>
+<p>초대받은 팀원은 <code>git init</code>이나 새 저장소 게시를 건너뜁니다. 주소가 열리지 않으면 로그인한 계정과 초대 수락 여부를 확인하세요.</p>
+</section>
+</div>
+<aside>
+<h2>저장소 바로가기 만들기</h2>
+<p class="note">선택 사항입니다. 게시를 마친 뒤 GitHub 저장소의 기본 주소를 넣으면 해당 팀의 링크가 만들어집니다. 이 페이지는 입력값을 저장하지 않습니다.</p>
+<label for="url">GitHub 저장소 주소</label>
+<input type="url" id="url" autocomplete="off" spellcheck="false" placeholder="https://github.com/OWNER/drinkguard-ai">
+<p id="feedback" class="note" role="status"></p>
+<div class="actions" id="links" hidden>
+<a id="open-repo" target="_blank" rel="noopener noreferrer">저장소</a>
+<a id="invite" target="_blank" rel="noopener noreferrer">팀원 관리</a>
+<a id="issue" target="_blank" rel="noopener noreferrer">이슈 양식 선택</a>
+<a id="pr" target="_blank" rel="noopener noreferrer">PR 목록</a>
+</div>
+</aside>
+<section>
+<h2><span class="num" id="number">05</span>각자 이슈 하나와 브랜치 하나 만들기</h2>
+<p>GitHub의 <b>Issues → New issue</b>에서 담당할 양식을 고르고 본인을 담당자로 지정해 한 건만 만드세요. 세 사람이 각자 선택하면 서로 다른 첫 작업 세 건이 생깁니다.</p>
+<label for="role">내가 진행할 첫 실험</label>
+<select id="role">
+<option value="0">01 · 영상 입력 — 카메라 시야 비교</option>
+<option value="1">02 · AI 판독 — 장면별 기준 정리</option>
+<option value="2">03 · 웹과 알림 — 화면 흐름 정리</option>
+</select>
+<p>아래 명령은 방금 게시했거나 복제한 폴더에서 실행합니다.</p>
+<div class="snip"><pre id="branch"></pre><button class="copy" type="button">복사</button></div>
+<p id="work"></p>
+<details><summary>파일을 수정한 다음 올리는 명령 보기</summary>
+<p>실제 작업에 맞게 커밋 문구를 수정하세요. 아래 명령은 선택한 역할의 README 한 개만 올립니다.</p>
+<div class="snip"><pre id="push"></pre><button class="copy" type="button">복사</button></div>
+<p>GitHub의 <b>Compare &amp; pull request</b>에서 대상 브랜치가 <code>main</code>인지 확인하세요. PR의 <code>Closes #</code> 뒤에 실제 이슈 번호를 넣고 다른 팀원 한 명의 검토를 받으세요.</p>
+</details>
+</section>
+<footer>공식 안내 · <a href="https://code.visualstudio.com/docs/sourcecontrol/repos-remotes#_publish-to-github" target="_blank" rel="noopener noreferrer">VS Code 게시</a> · <a href="https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/repository-access-and-collaboration/inviting-collaborators-to-a-personal-repository" target="_blank" rel="noopener noreferrer">GitHub 초대</a></footer>
+</main>
+<script>
+const byId=id=>document.getElementById(id);
+for(const key of ['owner','member']) byId(key+'-btn').onclick=()=>{
+  const owner=key==='owner';
+  byId('owner').hidden=!owner;
+  byId('member').hidden=owner;
+  byId('invite').hidden=!owner;
+  byId('owner-btn').setAttribute('aria-pressed',String(owner));
+  byId('member-btn').setAttribute('aria-pressed',String(!owner));
+  byId('number').textContent=owner?'05':'02';
+};
+byId('url').oninput=()=>{
+  const value=byId('url').value.trim();
+  const m=value.match(/^https:\/\/github\.com\/([a-z\d][a-z\d-]{0,38})\/([a-z\d_.-]{1,100})\/?$/i);
+  const name=m?m[2].replace(/\.git$/i,''):'';
+  const valid=!!name && !/^\.+$/.test(name);
+  byId('links').hidden=!valid;
+  byId('feedback').textContent=valid?'필요한 화면을 선택하세요. 링크를 열어도 초대나 이슈 등록은 자동으로 진행되지 않습니다.':(value?'주소를 확인해 주세요. github.com 뒤에 소유자와 저장소 이름만 넣으세요.':'');
+  if(valid){
+    const root='https://github.com/'+m[1]+'/'+name;
+    for(const [id,suffix] of Object.entries({'open-repo':'',invite:'/settings/access',issue:'/issues/new/choose',pr:'/pulls'}))byId(id).href=root+suffix;
+  }else{
+    for(const link of byId('links').querySelectorAll('a'))link.removeAttribute('href');
+  }
+};
+const roles=[
+ ['exp/camera-angle','vision','컵 입구 시야 비교 결과 기록'],
+ ['exp/scene-review','ai','장면별 판독 기준 정리'],
+ ['design/alert-flow','web','자리 비움 화면 흐름 정리']
+];
+function showRole(){
+  const [branch,folder,msg]=roles[Number(byId('role').value)];
+  const file=folder+'/README.md';
+  byId('branch').textContent='git switch main\ngit pull --ff-only origin main\ngit switch -c '+branch;
+  byId('work').textContent='이제 '+file+' 파일의 안내를 읽고 실험 결과를 표에 적으세요.';
+  byId('push').textContent='git status --short\ngit add -- '+file+'\ngit commit -m "docs: '+msg+'"\ngit push -u origin HEAD';
+}
+byId('role').onchange=showRole;
+showRole();
+for(const btn of document.querySelectorAll('.copy')){
+  btn.onclick=async()=>{
+    const pre=btn.previousElementSibling;
+    try{
+      await navigator.clipboard.writeText(pre.textContent);
+      btn.textContent='복사됨';
+    }catch{
+      const range=document.createRange();
+      range.selectNodeContents(pre);
+      const sel=window.getSelection();
+      sel.removeAllRanges();sel.addRange(range);
+      btn.textContent='Ctrl+C';
+    }
+    setTimeout(()=>{btn.textContent='복사'},1800);
+  };
+}
+</script>
+</body>
+</html>

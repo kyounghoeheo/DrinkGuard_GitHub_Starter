@@ -1,0 +1,38 @@
+[
+  {
+    "session_id": "sample-a",
+    "event_id": "demo-01",
+    "scenario": "컵 옆의 냅킨을 집는 손이 지나간다.",
+    "triggers": ["HAND"],
+    "view": "clear",
+    "level": "L0",
+    "message": "손이 컵 옆을 지나갔어요."
+  },
+  {
+    "session_id": "sample-a",
+    "event_id": "demo-02",
+    "scenario": "손이 컵 입구에 겹쳐 보여 일부를 볼 수 없다.",
+    "triggers": ["HAND"],
+    "view": "partial",
+    "level": "L1",
+    "message": "손이 컵 입구 일부를 가렸어요. 접촉 여부는 확인하기 어려워요."
+  },
+  {
+    "session_id": "sample-a",
+    "event_id": "demo-03",
+    "scenario": "시연자가 물병에서 물을 컵에 붓는다.",
+    "triggers": ["HAND", "OBJECT"],
+    "view": "clear",
+    "level": "L2",
+    "message": "컵에 액체를 붓는 동작이 보였어요. 내용물은 확인할 수 없어요."
+  },
+  {
+    "session_id": "sample-a",
+    "event_id": "demo-04",
+    "scenario": "컵이 이동해 화면 밖으로 사라진다.",
+    "triggers": ["MOVE", "BLIND"],
+    "view": "lost",
+    "level": "UNKNOWN",
+    "message": "컵이 화면에서 벗어나 관찰이 중단됐어요. 위치를 다시 확인해 주세요."
+  }
+]
