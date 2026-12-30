@@ -14,6 +14,12 @@
 
 [비전·NPU 요구사항](../tasks/prd-vision-npu.md) · [작업 목록](../tasks/tasks-prd-vision-npu.md) · [전달 형식](../docs/contracts.md)
 
+## 1차 작업물
+
+[Vision v4 QR 연동 안내](handoff/QR_연동.md) · [모의 응답 6단계](handoff/snapshots.json)
+
+저장소 루트에서 `python -m vision.handoff.mock`을 실행하면 카메라와 API 키 없이 감지부터 판독 완료·실패, 보호 종료까지 확인할 수 있다. 이 모의 서버는 비전 단독 실행용이며 통합 서버의 QR 발급과 휴대폰 알림은 [통합 실행 안내](../README.md#서버와-비전-함께-켜기)를 따른다.
+
 ## 초기 시야 실험용 비교표
 
 **첫 질문**은 메뉴를 보기 좋은 각도와 컵 입구가 보이는 각도를 동시에 확보할 수 있는지다.
