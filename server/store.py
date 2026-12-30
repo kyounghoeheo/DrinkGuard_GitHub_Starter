@@ -1,4 +1,4 @@
-"""기록 저장(SQLite). 이미지는 어디에도 저장하지 않고 시각, 등급, 문장만 남긴다."""
+"""기록 저장(SQLite). 사진은 넣지 않고 시각, 등급, 문장만 남긴다."""
 
 import sqlite3
 import threading
@@ -36,6 +36,7 @@ CREATE TABLE IF NOT EXISTS events (        -- 컵 주변에서 생긴 일
   until REAL,                              -- 안 보이던 잔이 다시 보인 시각
   judged_at REAL NOT NULL,                 -- 등급이 정해진 시각
   seen_at REAL,                            -- 휴대폰 화면에 뜬 시각
+  photos_at REAL,                          -- 사진까지 다 뜬 시각
   closed_at REAL                           -- 손님이 알림을 닫은 시각
 );
 
@@ -82,6 +83,8 @@ def open_db(path: Path) -> None:
         _db = sqlite3.connect(path, isolation_level=None, check_same_thread=False)
         _db.row_factory = sqlite3.Row
         _db.executescript(SCHEMA)
+        if "photos_at" not in [column["name"] for column in _db.execute("PRAGMA table_info(events)")]:
+            _db.execute("ALTER TABLE events ADD COLUMN photos_at REAL")  # 12월 29일까지 만든 기록에는 없는 칸
 
 
 def _run(sql: str, *args) -> tuple[list[sqlite3.Row], int | None]:
@@ -130,6 +133,10 @@ def active_session(table_id: str) -> sqlite3.Row | None:
     return _one("SELECT * FROM sessions WHERE table_id = ? AND ended_at IS NULL", table_id)
 
 
+def ended_at(session_id: int) -> float | None:
+    return _one("SELECT ended_at FROM sessions WHERE id = ?", session_id)["ended_at"]
+
+
 def last_session(table_id: str, owner: str) -> sqlite3.Row | None:
     return _one("SELECT * FROM sessions WHERE table_id = ? AND owner = ? ORDER BY id DESC LIMIT 1", table_id, owner)
 
@@ -172,6 +179,10 @@ def close_gap(session_id: int, until: float) -> None:
 
 def mark_seen(event_id: int) -> None:
     _run("UPDATE events SET seen_at = ? WHERE id = ? AND seen_at IS NULL", time.time(), event_id)
+
+
+def mark_photos_seen(event_id: int) -> None:
+    _run("UPDATE events SET photos_at = ? WHERE id = ? AND photos_at IS NULL", time.time(), event_id)
 
 
 def close_event(event_id: int) -> None:
@@ -249,9 +260,9 @@ def npu_call(step: str, model: str):
 
 EXPORTS = {
     "sessions": "SELECT id, table_id, started_at, ended_at FROM sessions ORDER BY id",
-    # delay_s: 손이 다가온 뒤 휴대폰에 알림이 뜰 때까지 걸린 시간
+    # delay_s와 photo_s: 손이 다가온 뒤 휴대폰에 알림이 뜰 때까지, 사진까지 다 뜰 때까지 걸린 시간
     "events": "SELECT events.id, table_id, session_id, source, kind, level, title, detail, at, judged_at, seen_at,"
-    " round(seen_at - at, 1) AS delay_s, until, closed_at"
+    " round(seen_at - at, 1) AS delay_s, round(photos_at - at, 1) AS photo_s, until, closed_at"
     " FROM events JOIN sessions ON sessions.id = session_id ORDER BY events.id",
     "chats": "SELECT id, event_id, at, help_type, question, status, answer, sources, rag, total_ms, search_ms, llm_ms,"
     " llm_calls, error FROM chats ORDER BY id",

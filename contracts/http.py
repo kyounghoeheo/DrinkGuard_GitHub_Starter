@@ -25,7 +25,7 @@ class EventIn(BaseModel):
     # cup_missing은 보던 잔이 안 보일 때, cup_not_found는 감시를 시작하고 아직 한 번도 찾지 못했을 때다
     kind: Literal["hand", "cup_moved", "cup_missing", "cup_not_found", "cup_back", "camera_lost"]
     started_at: AwareDatetime  # 그 일이 시작된 시각. time.time() 값을 그대로 보내면 된다
-    frames: list[str] = Field(default=[], max_length=6)  # base64로 바꾼 JPEG. 저장하지 않는다
+    frames: list[str] = Field(default=[], max_length=6)  # base64로 바꾼 JPEG. 파일로 저장하지 않는다
     offsets_ms: list[int] = Field(default=[], max_length=6)  # 사진마다 동작이 잡힌 때부터 몇 밀리초 뒤인지
     simulated: bool = False  # 카메라가 아니라 비전의 모의 입력(그림)이면 True
     signals: list[str] = Field(default=[], max_length=10)  # 비전이 잡은 손동작 이름. 예: ["DROP", "TIP"]
@@ -64,6 +64,9 @@ class Alert(BaseModel):
     at: float
     gap: bool  # 잔을 보지 못한 시간이 있는 알림
     until: float | None  # 그 시간이 끝난 시각. 아직 안 보이면 None
+    # 함께 보여 줄 사진. 사진마다 동작이 잡힌 때부터 몇 밀리초 뒤인지 적는다.
+    # 사진이 없는 알림이거나 지웠으면 None, 얼굴이 잡혀서 보여 주지 않으면 빈 목록이다.
+    photos: list[int] | None
     closed: bool
     seen: bool
 
@@ -75,6 +78,7 @@ class GuestState(BaseModel):
     now: float
     camera: bool
     real_calls: bool
+    photo_minutes: int  # 사진을 돌아온 뒤 몇 분까지 두는지
     started_at: float | None = None
     ended_at: float | None = None
     passes: int = 0  # 손이 지나가기만 해서 알리지 않은 횟수

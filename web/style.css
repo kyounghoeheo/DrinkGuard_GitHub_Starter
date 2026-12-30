@@ -214,7 +214,7 @@ button:disabled { opacity: .5; cursor: default; }
   line-height: 24px;
 }
 .rows [data-closed="true"] button { color: var(--muted); font-weight: 400; }
-.rows .time, .rows .closed { color: var(--muted); font-size: 14px; font-weight: 400; font-variant-numeric: tabular-nums; }
+.rows .time, .rows .mark { color: var(--muted); font-size: 14px; font-weight: 400; font-variant-numeric: tabular-nums; }
 
 /* 알림에서 가장 먼저 읽어야 하는 말 */
 .label { color: var(--light); font-size: 15px; font-weight: 700; }
@@ -252,6 +252,67 @@ button:disabled { opacity: .5; cursor: default; }
   line-height: 1.4;
 }
 #helps .icon { width: 26px; height: 26px; color: var(--light); }
+
+/* 알림 사진 6장. 화면이 길어지므로 경고등을 줄이고, 사진을 보는 동안에도 도움 버튼은 아래에 붙어 있게 한다 */
+#photos { text-align: center; }
+#photos > * + * { margin-top: 6px; }
+#shots { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px 6px; }
+#shots button { min-height: 0; padding: 0; border: 0; background: none; color: var(--muted); font-size: 13px; line-height: 1.6; }
+#shots img {
+  position: relative;
+  z-index: 1; /* 위에서 번지는 빛이 사진의 색을 바꾸지 않게 */
+  display: block;
+  width: 100%;
+  aspect-ratio: 10 / 9;
+  border-radius: 10px;
+  background: var(--panel);
+  object-fit: contain;
+}
+.with-photos .hero.low img { height: clamp(60px, 9vh, 90px); }
+.with-photos #helps {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  gap: 8px;
+  margin: 0 -20px;
+  padding: 16px 20px 10px;
+  background: linear-gradient(to top, var(--bg) 88%, transparent);
+}
+.with-photos #helps button {
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 8px;
+  min-height: 60px;
+  padding: 8px 10px;
+  border-radius: 14px;
+  font-size: 15px;
+  line-height: 1.3;
+}
+/* 크게 보기. 다음 사진이 옆에 조금 보인다 */
+.zoomed #shots {
+  position: fixed;
+  inset: 0;
+  z-index: 5;
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  touch-action: pan-x pinch-zoom;
+  background: #000;
+}
+.zoomed #shots button { flex: 0 0 90%; padding-bottom: 90px; scroll-snap-align: center; scroll-snap-stop: always; font-size: 17px; }
+.zoomed #shots img { aspect-ratio: auto; max-height: calc(100vh - 140px); margin-bottom: 10px; border-radius: 0; background: none; }
+#shots-close { display: none; }
+.zoomed #shots-close {
+  position: fixed;
+  bottom: max(24px, env(safe-area-inset-bottom));
+  left: 50%;
+  z-index: 6;
+  display: block;
+  min-width: 120px;
+  transform: translateX(-50%);
+}
 
 form { display: flex; gap: 8px; }
 input {
@@ -381,7 +442,8 @@ button.banner { background: var(--red); color: #1c0304; font-weight: 700; }
 }
 .table h1 { font-size: clamp(32px, 6vmin, 60px); line-height: 1.22; }
 .table p { max-width: 34em; margin-top: 14px; color: var(--muted); font-size: clamp(16px, 2.4vmin, 22px); }
-.table .small { font-size: clamp(14px, 2vmin, 18px); }
+.table .filming { padding-top: 14px; border-top: 1px solid var(--line); font-size: clamp(14px, 2vmin, 18px); }
+.table .filming strong { display: block; color: var(--text); font-size: 1.15em; }
 .table img { display: block; width: auto; height: 24vmin; margin: 0 auto; }
 .table .qr { display: grid; place-items: center; width: min(56vmin, 480px); min-height: min(56vmin, 480px); padding: 12px; border-radius: 28px; background: #fff; }
 .table .qr p { margin: 0; padding: 20px; color: #1f2937; }
@@ -396,7 +458,7 @@ button.banner { background: var(--red); color: #1c0304; font-weight: 700; }
 @media print {
   .table { display: block; min-height: 0; background: none; color: #000; text-align: center; }
   .table img { display: none; }
-  .table p { margin-inline: auto; color: #000; }
+  .table p, .table strong { margin-inline: auto; color: #000; }
   .table .qr { width: 11cm; min-height: 0; margin: 1cm auto; border: 1px solid #000; }
 }
 

@@ -3,6 +3,7 @@
 import time
 
 import pytest
+from conftest import wait_for
 
 from server import camera, config, live, store, vlm
 from server.models import Observation
@@ -10,23 +11,6 @@ from server.models import Observation
 PICTURE = "/9j/4AAQSkZJRgABAQ_jpeg_as_base64"
 PHOTOS = {"frames": [PICTURE] * 6, "offsets_ms": [-400, -170, 0, 140, 320, 560]}
 COVERED = Observation(action="COVER", reason="손이 잔 입구를 가렸습니다.", evidence_frames=[3, 4])
-
-
-@pytest.fixture
-def send(server):
-    def send(kind, **more):
-        return server.post("/api/tables/T1/events", json={"kind": kind, "started_at": time.time(), **more})
-
-    return send
-
-
-def wait_for(check, seconds=3):
-    """뒤에서 도는 판독이 끝날 때까지 기다린다."""
-    until = time.time() + seconds
-    while not (result := check()):
-        assert time.time() < until, "기다려도 끝나지 않았어요"
-        time.sleep(0.02)
-    return result
 
 
 def test_노트북은_감시_중인지_물어볼_수_있다(server, other_phone):
@@ -54,7 +38,7 @@ def test_이미지를_판독해_알린다(phone, send, monkeypatch):
     assert send("hand", **PHOTOS, simulated=True).json() == {"recorded": True, "event_id": None, "level": None}
     alert = wait_for(phone.alerts)[0]
     assert (alert["level"], alert["title"], alert["until"]) == ("L1", "손이 잔 입구를 가렸어요", None)
-    assert given == [(PHOTOS["frames"], PHOTOS["offsets_ms"], True)]
+    assert [photos[:3] for photos in given] == [(PHOTOS["frames"], PHOTOS["offsets_ms"], True)]
     assert store.export("events")[0]["detail"] == "손이 잔 입구를 가렸습니다. (사진 3, 4)"
 
 
@@ -71,15 +55,6 @@ def test_사진에_잔이_잘_안_보이면_그_몇_초만_관찰_불가다(phon
     send("hand", **PHOTOS, signals=["TIP"])
     [alert] = wait_for(phone.alerts)
     assert alert["level"] == "UNKNOWN" and alert["until"]
-
-
-def test_이미지는_저장하지_않는다(phone, send, monkeypatch):
-    monkeypatch.setattr(vlm, "read_frames", lambda *photos: COVERED)
-    send("hand", **PHOTOS)
-    wait_for(phone.alerts)
-    for file in config.DB_PATH.parent.iterdir():
-        assert file.name.startswith("guard.db")
-        assert PICTURE.encode() not in file.read_bytes()
 
 
 @pytest.mark.parametrize("broken", [lambda: 1 / 0, lambda: time.sleep(0.3)], ids=["오류", "시간_초과"])

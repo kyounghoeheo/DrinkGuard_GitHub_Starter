@@ -45,7 +45,8 @@ async def scene(table_id: Table, name: str) -> EventOut:
     if not live.cameras[table_id].on():
         raise HTTPException(409, "카메라가 꺼져 있어서 장면을 보낼 수 없어요.")
     kind, seen = fakes.SCENES[name]
-    return camera.handle(table_id, EventIn(kind=kind, started_at=time.time(), observation=seen), source="fake")
+    event = EventIn(kind=kind, started_at=time.time(), observation=seen, **fakes.drawings(name))
+    return camera.handle(table_id, event, source="fake")
 
 
 @router.post("/api/dev/{table_id}/camera/{on}", status_code=204)

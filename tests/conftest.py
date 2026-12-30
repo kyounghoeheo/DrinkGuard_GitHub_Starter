@@ -6,7 +6,7 @@ import uvicorn
 from fastapi.testclient import TestClient
 
 from ai import client
-from server import config, fakes, live
+from server import config, fakes, live, photos
 from server.main import app
 
 
@@ -30,6 +30,7 @@ def server(tmp_path, monkeypatch):
     monkeypatch.setattr(config, "PUBLIC_URL", "")
     monkeypatch.setattr(fakes, "DELAY_S", 0)
     monkeypatch.setattr(live, "cameras", {"T1": live.Camera()})
+    monkeypatch.setattr(photos, "_kept", {})
     with TestClient(app, base_url="http://127.0.0.1", client=("127.0.0.1", 50000)) as client:
         yield client
 
@@ -90,6 +91,25 @@ def phone(server):
 @pytest.fixture
 def other_phone(server):
     return Phone(server)
+
+
+@pytest.fixture
+def send(server):
+    """노트북(비전)처럼 신호를 보낸다."""
+
+    def send(kind, **more):
+        return server.post("/api/tables/T1/events", json={"kind": kind, "started_at": time.time(), **more})
+
+    return send
+
+
+def wait_for(check, seconds=3):
+    """뒤에서 도는 일이 끝날 때까지 기다린다."""
+    until = time.time() + seconds
+    while not (result := check()):
+        assert time.time() < until, "기다려도 끝나지 않았어요"
+        time.sleep(0.02)
+    return result
 
 
 @pytest.fixture

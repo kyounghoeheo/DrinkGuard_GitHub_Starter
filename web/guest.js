@@ -136,7 +136,9 @@ function unseenSeconds() {
 function render() {
   const alert = state.alerts.find((a) => a.id === openId);
   paint(["watching", "ended"].includes(state.status) ? (help?.alert ?? alert)?.level : null);
+  drawPhotos(alert);
   if (state.status === "idle") {
+    $("photo-minutes").textContent = state.photo_minutes;
     $("leave").disabled = !state.camera;
     $("no-camera").hidden = state.camera;
     show("start");
@@ -199,12 +201,13 @@ function drawTimes() {
 let drawnRows = "";
 function drawRows() {
   // 누르는 도중에 버튼이 새로 만들어지면 눌리지 않으므로, 바뀐 때만 다시 그린다.
-  const key = JSON.stringify(state.alerts.map((alert) => [alert.id, alert.closed]));
+  const key = JSON.stringify(state.alerts.map((alert) => [alert.id, alert.closed, alert.photos]));
   if (key === drawnRows) return;
   drawnRows = key;
   const rows = [...state.alerts].reverse().map((alert) => {
     const row = make("button");
-    row.append(make("span", clock(alert.at), "time"), make("span", alert.title), make("span", alert.closed ? "닫음" : "", "closed"));
+    const mark = alert.closed ? "닫음" : alert.photos?.length ? "사진" : "";
+    row.append(make("span", clock(alert.at), "time"), make("span", alert.title), make("span", mark, "mark"));
     row.onclick = () => {
       openId = alert.id;
       render();
@@ -239,6 +242,55 @@ function drawAlert(alert) {
   $("alert-return").hidden = !watching || alert.closed;
   $("to-list").hidden = watching && !alert.closed;
 }
+
+const PHOTOS_NOTE =
+  "이 사진만으로는 무엇을 넣었는지, 누구의 잘못인지 알 수 없어요. 확실하지 않아도 신고할 수 있어요.";
+let drawnPhotos = "";
+function drawPhotos(alert) {
+  $("photos").hidden = !alert?.photos;
+  const times = alert?.photos ?? []; // 얼굴이 찍혔으면 비어 있다
+  for (const id of ["shots", "photos-until", "photos-delete"]) $(id).hidden = !times.length;
+  $("alert").classList.toggle("with-photos", times.length > 0);
+  $("photos-note").textContent = times.length ? PHOTOS_NOTE : "얼굴이 찍혀서 사진은 보여 드리지 않아요.";
+  $("photos-until").textContent = state.ended_at
+    ? `누르면 크게 보여요. ${clock(state.ended_at + state.photo_minutes * 60)}에 지워져요.`
+    : `누르면 크게 보여요. 돌아온 뒤 ${state.photo_minutes}분까지 볼 수 있어요.`;
+
+  const key = times.length ? `${alert.id}: ${times}` : "";
+  if (key === drawnPhotos) return; // 소식이 올 때마다 사진을 다시 받지 않게, 바뀐 때만 새로 넣는다
+  drawnPhotos = key;
+  shrink();
+  $("photos-retry").hidden = true;
+  const shots = times.map((ms, i) => shot(`/api/alerts/${alert.id}/photos/${i + 1}`, ms));
+  $("shots").replaceChildren(...shots);
+  if (!shots.length) return;
+  Promise.all(shots.map((button) => button.firstChild.decode())).then(
+    () => document.hidden || call("POST", `/api/alerts/${alert.id}/photos/seen`).catch(() => {}),
+    () => {
+      if (key === drawnPhotos) $("photos-retry").hidden = false;
+    },
+  );
+}
+
+function shot(address, ms) {
+  const button = make("button");
+  const image = make("img");
+  image.alt = "";
+  image.onerror = () => (image.style.opacity = 0); // 깨진 그림 표시 대신 빈칸으로 둔다
+  image.src = address;
+  const seconds = (Math.abs(ms) / 1000).toFixed(1);
+  button.append(image, make("span", seconds === "0.0" ? "동작이 잡힌 순간" : `${seconds}초 ${ms < 0 ? "전" : "뒤"}`));
+  button.onclick = () => (document.body.classList.contains("zoomed") ? history.back() : enlarge(button));
+  return button;
+}
+
+// 사진을 누르면 화면에 가득 차고, 옆으로 밀면 다음 사진이 나온다. 휴대폰의 뒤로 가기로도 닫힌다.
+function enlarge(button) {
+  history.pushState(null, "");
+  document.body.classList.add("zoomed");
+  $("shots").scrollLeft = button.offsetLeft;
+}
+const shrink = () => document.body.classList.remove("zoomed");
 
 function drawAnswer() {
   const { alert, type, question, result } = help;
@@ -338,6 +390,21 @@ onTap("mine", async () => {
   state.alerts.find((alert) => alert.id === id).closed = true;
   openId = state.status === "watching" ? mostUrgent() : null;
   render();
+});
+
+addEventListener("popstate", shrink);
+$("shots-close").onclick = () => history.back();
+$("photos-retry").onclick = () => {
+  drawnPhotos = "";
+  render();
+};
+onTap("photos-delete", async () => {
+  if (!confirm("사진 6장을 지울까요? 지우면 다시 볼 수 없어요.")) return;
+  const id = openId;
+  await call("DELETE", `/api/alerts/${id}/photos`);
+  state.alerts.find((alert) => alert.id === id).photos = null;
+  render();
+  toast("사진을 지웠어요.");
 });
 
 const openList = () => {

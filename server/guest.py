@@ -5,12 +5,12 @@ import logging
 import time
 from collections.abc import AsyncIterable
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, Response
 from fastapi.sse import EventSourceResponse
 
 from contracts.rag import Answer, HelpRequest
 
-from . import answers, config, fakes, live, store
+from . import answers, config, fakes, live, photos, store
 from .access import Phone, Table
 from .models import ChatIn, ChatOut, GuestState
 
@@ -80,6 +80,27 @@ async def close(alert_id: int, phone: Phone) -> None:
     """'제가 한 거예요'. 알림만 닫고 기록과 감시는 그대로 둔다."""
     alert = _my_alert(alert_id, phone)
     store.close_event(alert["id"])
+    live.refresh(alert["table_id"])
+
+
+@router.get("/alerts/{alert_id}/photos/{number}")
+async def photo(alert_id: int, number: int, phone: Phone) -> Response:
+    """알림에 딸린 사진 한 장(1~6)."""
+    shots = photos.of(_my_alert(alert_id, phone)["id"])
+    if shots is None or not 1 <= number <= len(shots.jpegs):
+        raise HTTPException(404, "사진이 없어요.")
+    return Response(shots.jpegs[number - 1], media_type="image/jpeg", headers={"Cache-Control": "no-store"})
+
+
+@router.post("/alerts/{alert_id}/photos/seen", status_code=204)
+async def photos_seen(alert_id: int, phone: Phone) -> None:
+    store.mark_photos_seen(_my_alert(alert_id, phone)["id"])
+
+
+@router.delete("/alerts/{alert_id}/photos", status_code=204)
+async def delete_photos(alert_id: int, phone: Phone) -> None:
+    alert = _my_alert(alert_id, phone)
+    photos.delete(alert["id"])
     live.refresh(alert["table_id"])
 
 

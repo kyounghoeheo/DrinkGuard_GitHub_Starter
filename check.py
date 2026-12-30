@@ -53,7 +53,7 @@ def connect() -> str:
 
 
 def check_faces() -> str:
-    vlm._shows_a_face(demo_photos()["frames"])
+    vlm.shows_a_face(demo_photos()["frames"])
     return "카메라 사진을 보내기 전에 얼굴이 있는지 볼 수 있어요"
 
 

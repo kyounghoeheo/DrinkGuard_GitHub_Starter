@@ -5,7 +5,7 @@ import time
 from collections import defaultdict
 from contextlib import contextmanager
 
-from . import config, rules, store
+from . import config, photos, rules, store
 from .models import Alert, GuestState
 
 
@@ -48,7 +48,8 @@ def refresh(table_id: str) -> None:
 def guest_state(table_id: str, phone: str) -> GuestState:
     """이 휴대폰에 보여 줄 것. 감시를 시작한 휴대폰이 아니면 알림을 넣지 않는다."""
     state = GuestState(
-        status="idle", now=time.time(), camera=cameras[table_id].on(), real_calls=config.REAL_CALLS
+        status="idle", now=time.time(), camera=cameras[table_id].on(), real_calls=config.REAL_CALLS,
+        photo_minutes=config.PHOTO_MINUTES,
     )
     active = store.active_session(table_id)
     if active and active["owner"] != phone:
@@ -68,6 +69,7 @@ def guest_state(table_id: str, phone: str) -> GuestState:
 def _alert(row) -> Alert:
     notice = rules.NOTICES[row["result"]]
     over = row["until"] is not None
+    shots = photos.of(row["id"])
     return Alert(
         id=row["id"],
         level=row["level"],
@@ -78,6 +80,7 @@ def _alert(row) -> Alert:
         at=row["at"],
         gap=row["result"] in rules.GAPS,
         until=row["until"],
+        photos=shots and shots.offsets_ms,
         closed=row["closed_at"] is not None,
         seen=row["seen_at"] is not None,
     )

@@ -23,6 +23,7 @@ const COLUMNS = {
     ["판단 근거", (r) => r.detail],
     ["보낸 곳", (r) => ({ camera: "카메라", fake: "조작판", server: "서버" })[r.source]],
     ["알림까지", (r) => (r.level === "L0" ? "알림 없음" : r.delay_s === null ? "아직" : `${r.delay_s}초`)],
+    ["사진까지", (r) => (r.photo_s === null ? "" : `${r.photo_s}초`)],
     ["손님이 닫음", (r) => (r.closed_at ? r.closed_at.slice(11, 19) : "")],
   ],
   chats: [

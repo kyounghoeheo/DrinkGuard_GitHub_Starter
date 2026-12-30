@@ -3,10 +3,11 @@
 import asyncio
 import logging
 import time
+from base64 import b64decode
 
 from fastapi import APIRouter, Depends
 
-from . import config, live, rules, store, vlm
+from . import config, live, photos, rules, store, vlm
 from .access import Table, team_only
 from .models import CameraState, EventIn, EventOut, Observation
 
@@ -50,7 +51,7 @@ def handle(table_id: str, event: EventIn, source: str) -> EventOut:
         return EventOut(recorded=True)
     if gap and event.kind != "hand":  # 안 보인다고 이미 알렸다
         return EventOut(recorded=True, event_id=gap["id"], level=gap["level"])
-    return _record(session, event.kind, event.observation, at, source, event.signals)
+    return _record(session, event, event.observation, at, source, _photos_to_show(event))
 
 
 def _ends(gap, kind: str) -> bool:
@@ -61,22 +62,38 @@ def _ends(gap, kind: str) -> bool:
 
 
 async def _read_and_record(session, event: EventIn, at: float, source: str) -> None:
-    seen = await _read(event)
-    _record(session, event.kind, seen, at, source, event.signals)
+    # 얼굴이 있는지는 여기서 한 번만 본다. 0.5초쯤 걸려서 판독과 사진 준비가 따로 보면 알림이 그만큼 늦어진다.
+    jpegs = await asyncio.to_thread(_photos_to_show, event)
+    seen = await _read(event, None if jpegs is None else not jpegs)
+    _record(session, event, seen, at, source, jpegs)
 
 
-async def _read(event: EventIn) -> Observation | None:
+async def _read(event: EventIn, face: bool | None) -> Observation | None:
     for turn in (1, 2):
         try:
-            reading = asyncio.to_thread(vlm.read_frames, event.frames, event.offsets_ms, event.simulated)
+            reading = asyncio.to_thread(vlm.read_frames, event.frames, event.offsets_ms, event.simulated, face)
             return await asyncio.wait_for(reading, config.VLM_TIMEOUT_S)
         except Exception as e:
             log.warning("사진 판독 실패 %d/2: %s %.300s", turn, type(e).__name__, e)
     return None
 
 
-def _record(session, kind: str, seen: Observation | None, at: float, source: str, signals=()) -> EventOut:
-    result = rules.judge(kind, seen, signals)
+def _photos_to_show(event: EventIn) -> list[bytes] | None:
+    """손님에게 보여 줄 사진. 얼굴이 잡혔으면 빈 목록, 사진이 없거나 얼굴이 있는지 볼 수 없으면 None."""
+    if not event.frames:
+        return None
+    try:
+        if vlm.shows_a_face(event.frames, event.simulated):
+            return []
+        return [b64decode(frame) for frame in event.frames]
+    except Exception as e:  # 사진을 못 보여 줘도 알림은 가야 한다
+        log.warning("사진을 보여 줄 수 없어요: %s %.300s", type(e).__name__, e)
+        return None
+
+
+def _record(session, event: EventIn, seen: Observation | None, at: float, source: str, jpegs=None) -> EventOut:
+    kind = event.kind
+    result = rules.judge(kind, seen, event.signals)
     notice = rules.NOTICES[result]
     # 손동작을 읽지 못한 것은 그 몇 초만의 일이다. 잔이 안 보이는 것은 다시 보일 때까지 이어진다.
     until = time.time() if kind == "hand" and result == "unseen" else None
@@ -90,6 +107,8 @@ def _record(session, kind: str, seen: Observation | None, at: float, source: str
         at=at,
         until=until,
     )
+    if jpegs is not None and notice.level != "L0":
+        photos.keep(event_id, photos.Photos(session["id"], event.offsets_ms if jpegs else [], jpegs))
     live.refresh(session["table_id"])
     return EventOut(recorded=True, event_id=event_id, level=notice.level)
 
@@ -104,11 +123,12 @@ def _evidence(seen: Observation) -> str:
 
 async def watch_connection() -> None:
     while True:
-        for table_id in config.TABLES:
-            try:
+        try:
+            photos.delete_old()
+            for table_id in config.TABLES:
                 check_connection(table_id)
-            except Exception:  # 한 번 실패해도 다음 1초에 다시 확인한다
-                log.exception("카메라 연결을 확인하지 못했어요")
+        except Exception:  # 한 번 실패해도 다음 1초에 다시 확인한다
+            log.exception("카메라 연결을 확인하지 못했어요")
         await asyncio.sleep(1)
 
 
@@ -123,7 +143,8 @@ def check_connection(table_id: str) -> None:
     gap = store.open_gap(session["id"])
 
     if gap is None and (not on or silent_for > config.CAMERA_TIMEOUT_S):
-        _record(session, "camera_lost", None, session["watched_until"], source="server")
+        since = session["watched_until"]
+        _record(session, EventIn(kind="camera_lost", started_at=since), None, since, source="server")
     elif gap and gap["source"] == "server" and on:
         store.close_gap(session["id"], time.time())
         live.refresh(table_id)
