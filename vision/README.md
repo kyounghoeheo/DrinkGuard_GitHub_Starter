@@ -10,7 +10,11 @@
 
 [노트북 실행 가이드](시작하기.md) · [실험 결과와 미검증 항목](docs/실험결과.md)
 
-Windows에서는 setup.bat으로 설치한 뒤 run.bat으로 실시간 인식을 시작한다. 카메라가 없으면 demo.bat으로 화면과 판정 규칙을 확인한다.
+저장소 루트에서 `uv sync --locked` 후 `uv run -m vision.app --demo`로 합성 화면을 확인한다. 실시간 인식과 서버 연결은 [통합 실행 안내](../README.md#서버와-비전-함께-켜기)를 따른다. Windows용 실행 파일은 [bat/](bat/)에 있다.
+
+[비전·NPU 요구사항](../tasks/prd-vision-npu.md) · [작업 목록](../tasks/tasks-prd-vision-npu.md) · [전달 형식](../docs/contracts.md)
+
+## 초기 시야 실험용 비교표
 
 **첫 질문**은 메뉴를 보기 좋은 각도와 컵 입구가 보이는 각도를 동시에 확보할 수 있는지다.
 
@@ -25,4 +29,4 @@ Windows에서는 setup.bat으로 설치한 뒤 run.bat으로 실시간 인식을
 | 미측정 | 멀리 |  |  |  |
 | 미측정 | 좌우 이동 |  |  |  |
 
-**팀에 전달할 것**은 유효한 시야 조건과 가려지는 조건이다. [공통 예시](shared/examples.json)의 `triggers`와 `view`를 보고 필요한 변경을 제안한다. 영상 입력 장치, ROI 지정, 손·물체 추적 코드는 실험 후 이 폴더에 추가한다.
+**팀에 전달할 것**은 유효한 시야 조건과 가려지는 조건이다. [공통 예시](shared/examples.json)의 `triggers`와 `view`를 보고 필요한 변경을 제안한다. 현재 구현과 시험 결과는 위의 개발 기록에서 확인한다.
