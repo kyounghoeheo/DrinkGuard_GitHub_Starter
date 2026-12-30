@@ -3,6 +3,7 @@
 import time
 
 import pytest
+from conftest import wait_for
 
 from server import camera, config, live, store, vlm
 from server.models import Observation
@@ -12,27 +13,10 @@ PHOTOS = {"frames": [PICTURE] * 6, "offsets_ms": [-400, -170, 0, 140, 320, 560]}
 COVERED = Observation(action="COVER", reason="손이 잔 입구를 가렸습니다.", evidence_frames=[3, 4])
 
 
-@pytest.fixture
-def send(server):
-    def send(kind, **more):
-        return server.post("/api/tables/T1/events", json={"kind": kind, "started_at": time.time(), **more})
-
-    return send
-
-
-def wait_for(check, seconds=3):
-    """뒤에서 도는 판독이 끝날 때까지 기다린다."""
-    until = time.time() + seconds
-    while not (result := check()):
-        assert time.time() < until, "기다려도 끝나지 않았어요"
-        time.sleep(0.02)
-    return result
-
-
 def test_노트북은_감시_중인지_물어볼_수_있다(server, other_phone):
-    assert server.get("/api/tables/T1/state").json() == {"watching": False, "session": None}
+    assert server.get("/api/tables/T1/state").json() == {"watching": False, "session": None, "asked": 0, "picked": 0}
     other_phone.leave()
-    assert server.get("/api/tables/T1/state").json() == {"watching": True, "session": 1}
+    assert server.get("/api/tables/T1/state").json() == {"watching": True, "session": 1, "asked": 0, "picked": 0}
 
 
 def test_감시_중이_아닐_때_온_신호는_버린다(server, send):
@@ -54,7 +38,7 @@ def test_이미지를_판독해_알린다(phone, send, monkeypatch):
     assert send("hand", **PHOTOS, simulated=True).json() == {"recorded": True, "event_id": None, "level": None}
     alert = wait_for(phone.alerts)[0]
     assert (alert["level"], alert["title"], alert["until"]) == ("L1", "손이 잔 입구를 가렸어요", None)
-    assert given == [(PHOTOS["frames"], PHOTOS["offsets_ms"], True)]
+    assert [photos[:3] for photos in given] == [(PHOTOS["frames"], PHOTOS["offsets_ms"], True)]
     assert store.export("events")[0]["detail"] == "손이 잔 입구를 가렸습니다. (사진 3, 4)"
 
 
@@ -71,15 +55,6 @@ def test_사진에_잔이_잘_안_보이면_그_몇_초만_관찰_불가다(phon
     send("hand", **PHOTOS, signals=["TIP"])
     [alert] = wait_for(phone.alerts)
     assert alert["level"] == "UNKNOWN" and alert["until"]
-
-
-def test_이미지는_저장하지_않는다(phone, send, monkeypatch):
-    monkeypatch.setattr(vlm, "read_frames", lambda *photos: COVERED)
-    send("hand", **PHOTOS)
-    wait_for(phone.alerts)
-    for file in config.DB_PATH.parent.iterdir():
-        assert file.name.startswith("guard.db")
-        assert PICTURE.encode() not in file.read_bytes()
 
 
 @pytest.mark.parametrize("broken", [lambda: 1 / 0, lambda: time.sleep(0.3)], ids=["오류", "시간_초과"])
@@ -113,9 +88,28 @@ def test_이미지나_찍힌_때가_없는_손_신호는_거절한다(phone, sen
 def test_잔이_안_보이다가_다시_보이면_끝난_시각이_남는다(phone, send, back):
     first = send("cup_missing").json()
     assert send("cup_missing").json()["event_id"] == first["event_id"]  # 같은 일을 두 번 알리지 않는다
-    assert phone.alerts()[0]["until"] is None
+    [alert] = phone.alerts()
+    assert (alert["level"], alert["title"]) == ("L1", "잔이 제자리에 보이지 않아요")
+    assert alert["note"] and alert["gap"] and alert["until"] is None
     send(back)
-    assert phone.alerts()[0]["until"]
+    alert = phone.alerts()[0]
+    assert alert["title"] == "잔이 제자리에 보이지 않았어요" and alert["until"]
+
+
+@pytest.mark.parametrize("kind", ["cup_not_found", "camera_lost"])
+def test_잔에_생긴_일이_아니면_관찰_불가로_알린다(phone, send, kind):
+    assert send(kind).json()["level"] == "UNKNOWN"
+    [alert] = phone.alerts()
+    assert alert["title"] == "이 시간에는 잔을 확인하지 못했어요" and alert["gap"] and alert["until"] is None
+
+
+def test_카메라가_돌아왔는데_잔이_없으면_새로_알린다(phone, send):
+    send("camera_lost")
+    send("cup_missing")
+    send("camera_lost")  # 잔이 없다고 이미 알렸으므로 다시 알리지 않는다
+    lost, missing = phone.alerts()
+    assert lost["level"] == "UNKNOWN" and lost["until"]
+    assert missing["level"] == "L1" and missing["until"] is None
 
 
 def test_손_신호만으로는_잔이_다시_보인다고_하지_않는다(phone, send):
@@ -124,7 +118,7 @@ def test_손_신호만으로는_잔이_다시_보인다고_하지_않는다(phon
     assert phone.alerts()[0]["until"] is None
 
 
-def test_감시를_끝내면_관찰_불가도_끝난다(phone, send):
+def test_감시를_끝내면_안_보인_시간도_끝난다(phone, send):
     send("cup_missing")
     assert phone.come_back().json()["alerts"][0]["until"]
 

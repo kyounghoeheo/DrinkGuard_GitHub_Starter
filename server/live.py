@@ -5,14 +5,16 @@ import time
 from collections import defaultdict
 from contextlib import contextmanager
 
-from . import config, rules, store
-from .models import Alert, GuestState
+from . import config, photos, rules, store
+from .models import Alert, Cups, GuestState
 
 
 class Camera:
     def __init__(self):
         self.called_at = 0.0  # 노트북이 마지막으로 신호를 보낸 시각
         self.fake_on = True  # CAMERA=fake일 때 조작판이 끄고 켠다
+        self.cups = 0  # 노트북에 지금 보이는 컵의 수
+        self.question: Cups | None = None  # 어느 것이 내 잔인지 손님에게 물어 둔 것
 
     def on(self) -> bool:
         if config.CAMERA == "fake":
@@ -48,7 +50,8 @@ def refresh(table_id: str) -> None:
 def guest_state(table_id: str, phone: str) -> GuestState:
     """이 휴대폰에 보여 줄 것. 감시를 시작한 휴대폰이 아니면 알림을 넣지 않는다."""
     state = GuestState(
-        status="idle", now=time.time(), camera=cameras[table_id].on(), real_calls=config.REAL_CALLS
+        status="idle", now=time.time(), camera=cameras[table_id].on(), real_calls=config.REAL_CALLS,
+        photo_minutes=config.PHOTO_MINUTES,
     )
     active = store.active_session(table_id)
     if active and active["owner"] != phone:
@@ -62,19 +65,26 @@ def guest_state(table_id: str, phone: str) -> GuestState:
         state.started_at, state.ended_at = session["started_at"], session["ended_at"]
         state.passes = sum(row["level"] == "L0" for row in rows)
         state.alerts = [_alert(row) for row in rows if row["level"] != "L0"]
+        state.cups = cameras[table_id].question if active else None
     return state
 
 
 def _alert(row) -> Alert:
     notice = rules.NOTICES[row["result"]]
+    over = row["until"] is not None
+    shots = photos.of(row["id"])
     return Alert(
         id=row["id"],
         level=row["level"],
         label=notice.label,
-        title=row["title"],
+        title=notice.ended if over and notice.ended else row["title"],
+        note=notice.note,
         advice=notice.advice,
         at=row["at"],
+        gap=row["result"] in rules.GAPS,
         until=row["until"],
+        photos=shots and shots.offsets_ms,
+        report=notice.report,
         closed=row["closed_at"] is not None,
         seen=row["seen_at"] is not None,
     )

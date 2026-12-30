@@ -14,8 +14,11 @@ PRD: [prd-server-web.md](prd-server-web.md)
 | 4~6 신호 변환 | `vision/packet.py`, `edge/signals.py`, `contracts/http.py` | `tests/test_signals.py` |
 | 10~13 판독·알림 결정 | `server/vlm.py`, `ai/api.py`, `server/rules.py` | `tests/test_vlm.py`, `tests/test_rules.py` |
 | 14~15 개인 알림·기록 | `server/guest.py`, `server/store.py`, `web/guest.js` | `tests/test_guest.py`, `tests/test_camera.py`, `tests/test_stream.py` |
+| 15 알림과 사진 | `server/photos.py`, `server/guest.py`, `web/guest.js` | `tests/test_photos.py` |
 | 16 도움 요청 | `server/answers.py`, `rag/service.py` | `tests/test_answers.py`, `tests/test_contracts.py` |
 | 17~19 QR·외부 접근 | `server/tunnel.py`, `server/access.py`, `web/table.js` | `tests/test_tunnel.py`, `tests/test_team.py` |
+| 20 112에 말할 문장 | `server/report.py`, `server/rules.py`, `web/guest.js` | `tests/test_report.py` |
+| 21 내 잔 고르기 | `edge/cups.py`, `edge/guard.py`, `server/camera.py`, `server/guest.py` | `tests/test_cups.py`, `tests/test_guard.py` |
 
 체크된 하위 작업에는 팀이 앞서 확인한 기록이 포함되어 있다. 실장비·사람의 확인은 자동 시험과 구분한다.
 
@@ -33,6 +36,9 @@ PRD: [prd-server-web.md](prd-server-web.md)
 - `check.py` - 휴대폰과 카메라 없이 NPU로 하는 일만 확인한다
 - `tests/test_vlm.py`, `tests/test_answers.py` - 사진 판독과 답변을 잇는 부분의 시험
 - `docs/합치기_기록.md` - 받은 코드를 어디에 넣었는지, 고칠 점
+- `server/photos.py`, `tests/test_photos.py` - 알림과 함께 보여 줄 사진과 그 시험
+- `server/report.py`, `tests/test_report.py` - 112에 말할 문장과 그 시험
+- `edge/cups.py`, `tests/test_cups.py` - 화면의 컵을 세고, 고르는 사진에서 컵만 남기고 덮기와 그 시험
 
 고친 것
 
@@ -80,7 +86,7 @@ PRD: [prd-server-web.md](prd-server-web.md)
   - [x] 3.5 가짜 판독을 넣은 자동 시험으로 L1과 L2 알림까지 이어지는지 확인한다
   - [x] 3.6 `.env`를 `CAMERA=real`로 바꾸고 모의 입력으로 처음부터 끝까지 돌려 본다 (12월 28일, 리눅스에서)
   - [ ] 3.7 내 노트북에서 실제 휴대폰과 카메라로 아래 ‘확인 방법’을 해 본다. 순서는 [README](../README.md)의 ‘서버와 비전 함께 켜기’
-  - 확인 방법: 휴대폰에서 ‘자리 비움’을 누르면 노트북의 비전이 저절로 시작한다. 잔을 옮기면 “잔이 옮겨졌어요”, 치우면 ‘관찰 불가’가 온다.
+  - 확인 방법: 휴대폰에서 ‘자리 비움’을 누르면 노트북의 비전이 저절로 시작한다. 잔을 옮기면 “잔이 옮겨졌어요”, 치우면 “잔이 제자리에 보이지 않아요”가 온다.
 
 - [ ] 4.0 사진 판독 연결 확인하기 (요구사항 10~12)
   - [x] 4.1 구본준 님의 NPU 코드를 받는다 (12월 28일)
@@ -104,6 +110,7 @@ PRD: [prd-server-web.md](prd-server-web.md)
   - [ ] 6.3 지나가기만 했는데 온 알림과, 가렸는데 안 온 알림을 세어 적는다
   - [ ] 6.4 발표 순서대로 연속 3번 해 본다 (12월 30일 낮 12시까지)
   - 확인 방법: 노트북을 만지지 않고 휴대폰만으로 발표 순서가 끝까지 된다.
+  - 이준혁이 노트북 카메라와 휴대폰으로 해 보고 “다 잘됐다”, 알림은 4초쯤이라고 했다(12월 30일에 들음). 항목마다 적은 결과가 없어서 6.1~6.3은 열어 둔다.
 
 - [ ] 7.0 와이파이가 달라도 QR로 들어오기 (요구사항 17~19)
   - [x] 7.1 `server/tunnel.py`를 만든다. 서버를 켜면 인터넷 주소를 만들고, 만들지 못하면 같은 와이파이 주소를 쓴다
@@ -118,3 +125,11 @@ PRD: [prd-server-web.md](prd-server-web.md)
   - [x] 8.2 화면이 쓰는 파일이 모두 열리는지 시험한다(`tests/test_web.py`)
   - [ ] 8.3 휴대폰으로 열어 눈으로 확인한다
   - 확인 방법: 시작, 지켜보는 중, 알림(L1, L2, 관찰 불가), 답변 화면을 휴대폰으로 넘겨 보며 잘리거나 겹친 글자가 없는지 본다.
+
+- [ ] 9.0 실제로 써 보고 더한 것 (요구사항 13, 15, 20, 21)
+  - [x] 9.1 보던 잔이 안 보이면 카메라가 끊긴 것과 나눠 “잔이 제자리에 보이지 않아요”(L1)로 알린다
+  - [x] 9.2 손동작 알림과 함께 사진 6장을 보여 준다
+  - [x] 9.3 ‘신고하고 싶어요’에 112에 말할 문장을 보여 준다
+  - [x] 9.4 컵이 여러 개면 휴대폰에서 내 잔을 고르게 한다
+  - [ ] 9.5 실제 카메라와 휴대폰으로 확인한다
+  - 확인 방법: 잔을 화면 밖으로 치우면 L1 알림이 온다. 손으로 입구를 가리면 알림 글이 먼저 뜨고 사진 6장이 이어서 나온다. ‘사진 지우기’를 누르면 사라진다. ‘신고하고 싶어요’를 누르면 문장이 바로 나오고, 가게 이름을 적으면 문장에 들어간다. 컵 두 개를 놓고 ‘자리 비움’을 누르면 고르는 화면이 나오고, 고르지 않은 컵에 손을 대면 알림이 오지 않는다.

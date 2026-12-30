@@ -1,5 +1,6 @@
 """카메라와 NPU 없이 화면을 시험할 때 쓰는 대역. 실제 감지 결과도, 실제 RAG 답변도 아니다."""
 
+import base64
 import time
 
 from contracts.rag import Answer, HelpRequest, Source
@@ -17,6 +18,41 @@ SCENES: dict[str, tuple[str, Observation | None]] = {
     "missing": ("cup_missing", None),
     "back": ("cup_back", None),
 }
+
+DRAWN_AT = {"cover": 1.7, "put_in": 9.5}  # 장면 → 비전의 모의 입력에서 비슷한 동작이 나오는 때(초)
+OFFSETS_MS = [-400, -170, 0, 140, 320, 560]
+
+
+def drawings(name: str) -> dict:
+    """알림에 붙일 그림 6장. 카메라가 보내는 사진처럼 잔 주변만 잘랐다."""
+    try:
+        import cv2
+
+        from vision.demo import illustrated, sample
+    except ImportError:  # 비전 패키지를 빼고 설치한 컴퓨터에서는 알림만 간다
+        return {}
+    if name not in DRAWN_AT:
+        return {}
+    frames = []
+    for offset in OFFSETS_MS:
+        seconds = DRAWN_AT[name] + offset / 1000
+        frame, _, hands = sample(seconds, True)
+        picture = illustrated(frame, hands, seconds)[109:486, 270:690]
+        frames.append(base64.b64encode(cv2.imencode(".jpg", picture)[1]).decode())
+    return {"frames": frames, "offsets_ms": OFFSETS_MS, "simulated": True}
+
+
+def cups() -> dict:
+    """컵이 세 개 놓인 그림. 노트북이 컵을 고르라고 보내는 사진과 같다."""
+    from edge.cups import picture
+    from vision.demo import sample
+
+    frame, [((left, top, right, bottom), _)], _ = sample(0, True)
+    boxes = [(left + shift, top, right + shift, bottom) for shift in (-300, 0, 300)]
+    for x, y, r, b in boxes:
+        frame[y:b, x:r] = frame[top:bottom, left:right]
+    return picture(frame, boxes)
+
 
 _CAMPUS = dict(
     doc_id="doc1",

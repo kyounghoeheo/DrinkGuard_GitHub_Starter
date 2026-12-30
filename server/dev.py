@@ -11,7 +11,7 @@ from fastapi.responses import FileResponse, HTMLResponse, Response
 
 from . import camera, config, fakes, live, store
 from .access import Table, team_only
-from .models import EventIn, EventOut
+from .models import CupsIn, EventIn, EventOut
 
 router = APIRouter(dependencies=[Depends(team_only)])
 KST = timezone(timedelta(hours=9))
@@ -40,12 +40,19 @@ async def openapi(request: Request) -> dict:
 @router.post("/api/dev/{table_id}/scene/{name}")
 async def scene(table_id: Table, name: str) -> EventOut:
     """카메라가 이 장면을 본 것처럼 신호를 보낸다."""
-    if name not in fakes.SCENES:
+    if name not in fakes.SCENES and name != "cups":
         raise HTTPException(404, "없는 장면이에요.")
     if not live.cameras[table_id].on():
         raise HTTPException(409, "카메라가 꺼져 있어서 장면을 보낼 수 없어요.")
+    if name == "cups":
+        try:
+            drawn = fakes.cups()
+        except ImportError:
+            raise HTTPException(409, "비전 패키지까지 설치해야 컵 그림을 만들 수 있어요.")
+        return camera.ask(table_id, CupsIn(asked=time.time_ns() // 1_000_000, **drawn))
     kind, seen = fakes.SCENES[name]
-    return camera.handle(table_id, EventIn(kind=kind, started_at=time.time(), observation=seen), source="fake")
+    event = EventIn(kind=kind, started_at=time.time(), observation=seen, **fakes.drawings(name))
+    return camera.handle(table_id, event, source="fake")
 
 
 @router.post("/api/dev/{table_id}/camera/{on}", status_code=204)
@@ -60,10 +67,7 @@ async def switch_camera(table_id: Table, on: bool) -> None:
 @router.post("/api/dev/{table_id}/end", status_code=204)
 async def force_end(table_id: Table) -> None:
     """감시를 시작한 휴대폰이 없어졌을 때 쓴다. 기록은 지우지 않는다."""
-    session = store.active_session(table_id)
-    if session:
-        store.end_session(session["id"])
-        live.refresh(table_id)
+    camera.end(table_id)
 
 
 @router.get("/api/dev/{table_id}/status")

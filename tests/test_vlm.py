@@ -70,10 +70,19 @@ def test_사진이_모자라거나_순서가_뒤바뀌면_보내지_않는다(np
 
 
 def test_얼굴이_잡힌_카메라_사진은_보내지_않는다(npu, monkeypatch):
-    monkeypatch.setattr(vlm, "_shows_a_face", lambda frames: True)
+    monkeypatch.setattr(vlm, "shows_a_face", lambda frames, simulated: True)
     seen = vlm.read_frames([photo()] * 6, OFFSETS)
     assert seen.action == "UNOBSERVABLE" and "얼굴" in seen.reason
     assert npu.asked == []
+
+
+def test_먼저_찾은_얼굴도_보내지_않는다(npu):
+    assert vlm.read_frames([photo()] * 6, OFFSETS, face=True).action == "UNOBSERVABLE"
+    assert npu.asked == []
+
+
+def test_얼굴_찾기에_쓰는_cv2는_서버가_켜질_때_불러_둔다():
+    assert vlm.cv2 is cv2  # 첫 알림에서 부르면 사진이 빠질 때가 있었다
 
 
 def test_얼굴이_없는_카메라_사진은_보낸다(server, npu):

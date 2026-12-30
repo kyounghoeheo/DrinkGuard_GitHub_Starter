@@ -50,8 +50,10 @@ EDGE_KEY = os.getenv("EDGE_KEY") or ""  # 카메라 노트북이 서버와 다�
 DB_PATH = Path(os.getenv("DB_PATH") or ROOT / "data" / "guard.db")
 
 TABLES = ("T1",)  # MVP는 테이블 하나만 지켜본다
+PHOTO_MINUTES = 30  # 알림 사진을 돌아온 뒤 몇 분까지 두는지. 화면에 적힌 시간도 이 값을 따라간다
 CAMERA_TIMEOUT_S = 5  # 노트북 신호가 이만큼 끊기면 '관찰 불가'로 알린다
 VLM_TIMEOUT_S = 15  # 사진 판독을 기다리는 시간. 넘으면 한 번 더 부른다
+REPORT_TIMEOUT_S = 6  # 신고 문장을 기다리는 시간. 넘으면 휴대폰에 이미 보인 문장을 그대로 쓴다
 # 답변을 기다리는 시간. 넘으면 112·119 버튼만 보여 준다. rag/는 25초가 지나면 문단이라도 돌려주므로 그보다 길게 둔다.
 RAG_TIMEOUT_S = 28
 

@@ -3,16 +3,17 @@
 import asyncio
 import logging
 import time
+from base64 import b64decode
 from collections.abc import AsyncIterable
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, Response
 from fastapi.sse import EventSourceResponse
 
 from contracts.rag import Answer, HelpRequest
 
-from . import answers, config, fakes, live, store
+from . import answers, camera, config, fakes, live, photos, report, store
 from .access import Phone, Table
-from .models import ChatIn, ChatOut, GuestState
+from .models import ChatIn, ChatOut, Cups, CupsIn, EventIn, GuestState, ReportOut
 
 router = APIRouter(prefix="/api")
 log = logging.getLogger("uvicorn.error")
@@ -30,9 +31,12 @@ BUTTONS = {
 
 @router.post("/tables/{table_id}/guard")
 async def start(table_id: Table, phone: Phone) -> GuestState:
-    if not live.cameras[table_id].on():
+    cam = live.cameras[table_id]
+    if not cam.on():
         raise HTTPException(503, "카메라가 연결되지 않아 시작할 수 없어요.")
-    if not store.start_session(table_id, phone) and store.active_session(table_id)["owner"] != phone:
+    if store.start_session(table_id, phone):
+        cam.question = Cups() if cam.cups > 1 else None  # 컵이 여러 개면 곧 노트북이 고를 사진을 보낸다
+    elif store.active_session(table_id)["owner"] != phone:
         raise HTTPException(409, "이미 감시 중이에요.")
     live.refresh(table_id)
     return live.guest_state(table_id, phone)
@@ -43,10 +47,37 @@ async def end(table_id: Table, phone: Phone) -> GuestState:
     session = store.active_session(table_id)
     if session and session["owner"] != phone:
         raise HTTPException(403, "감시를 시작한 휴대폰에서만 끌 수 있어요.")
-    if session:
-        store.end_session(session["id"])
-        live.refresh(table_id)
+    camera.end(table_id)
     return live.guest_state(table_id, phone)
+
+
+# ── 컵이 여러 개일 때 내 잔 고르기 ────────────────────────────────
+
+
+@router.get("/tables/{table_id}/cups/{asked}")
+async def cups_picture(table_id: Table, asked: int, phone: Phone) -> Response:
+    picture = b64decode(_my_question(table_id, asked, phone).picture)
+    return Response(picture, media_type="image/jpeg", headers={"Cache-Control": "no-store"})
+
+
+@router.post("/tables/{table_id}/cups/{asked}/{number}")
+async def pick(table_id: Table, asked: int, number: int, phone: Phone) -> GuestState:
+    """고른 컵을 적어 둔다. 노트북이 1초 안에 알고 그 컵을 지켜보기 시작하면 cup_back을 보낸다."""
+    question = _my_question(table_id, asked, phone)
+    if not 1 <= number <= len(question.boxes):
+        raise HTTPException(404, "없는 컵이에요.")
+    question.picked = number
+    if config.CAMERA == "fake":  # 고정해 줄 노트북이 없다
+        camera.handle(table_id, EventIn(kind="cup_back", started_at=time.time()), source="fake")
+    live.refresh(table_id)
+    return live.guest_state(table_id, phone)
+
+
+def _my_question(table_id: str, asked: int, phone: str) -> CupsIn:
+    session, question = store.active_session(table_id), live.cameras[table_id].question
+    if not session or session["owner"] != phone or not question or question.asked != asked or not asked:
+        raise HTTPException(404, "사진이 바뀌었어요. 다시 골라 주세요.")
+    return question
 
 
 # ── 화면에 보여 줄 상태 ───────────────────────────────────────────
@@ -81,6 +112,42 @@ async def close(alert_id: int, phone: Phone) -> None:
     alert = _my_alert(alert_id, phone)
     store.close_event(alert["id"])
     live.refresh(alert["table_id"])
+
+
+@router.get("/alerts/{alert_id}/photos/{number}")
+async def photo(alert_id: int, number: int, phone: Phone) -> Response:
+    """알림에 딸린 사진 한 장(1~6)."""
+    shots = photos.of(_my_alert(alert_id, phone)["id"])
+    if shots is None or not 1 <= number <= len(shots.jpegs):
+        raise HTTPException(404, "사진이 없어요.")
+    return Response(shots.jpegs[number - 1], media_type="image/jpeg", headers={"Cache-Control": "no-store"})
+
+
+@router.post("/alerts/{alert_id}/photos/seen", status_code=204)
+async def photos_seen(alert_id: int, phone: Phone) -> None:
+    store.mark_photos_seen(_my_alert(alert_id, phone)["id"])
+
+
+@router.delete("/alerts/{alert_id}/photos", status_code=204)
+async def delete_photos(alert_id: int, phone: Phone) -> None:
+    alert = _my_alert(alert_id, phone)
+    photos.delete(alert["id"])
+    live.refresh(alert["table_id"])
+
+
+@router.post("/alerts/{alert_id}/report")
+async def report_sentence(alert_id: int, phone: Phone) -> ReportOut:
+    """112에 말할 문장을 NPU가 사진에서 본 대로 자세히 쓴다. 휴대폰은 기다리는 동안 정해 둔 문장을 보여 준다."""
+    alert = _my_alert(alert_id, phone)
+    sentence = ""
+    # 사진에서 본 손동작이 있을 때만 쓸 말이 있다.
+    if config.RAG == "real" and alert["kind"] == "hand" and alert["level"] != "UNKNOWN":
+        writing = asyncio.to_thread(report.write, alert["title"], alert["detail"])
+        try:
+            sentence = await asyncio.wait_for(writing, config.REPORT_TIMEOUT_S)
+        except Exception as e:
+            log.warning("신고 문장 실패: %s %.300s", type(e).__name__, e)
+    return ReportOut(sentence=sentence)
 
 
 def _my_alert(alert_id: int, phone: str):

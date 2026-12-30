@@ -20,6 +20,8 @@ GUEST = {
     "/t/{table_id}", "/table/{table_id}", "/web/{name}",
     "/api/tables/{table_id}/guard", "/api/tables/{table_id}/me", "/api/tables/{table_id}/stream",
     "/api/alerts/{alert_id}/seen", "/api/alerts/{alert_id}/close", "/api/chat",
+    "/api/alerts/{alert_id}/photos", "/api/alerts/{alert_id}/photos/{number}", "/api/alerts/{alert_id}/photos/seen",
+    "/api/alerts/{alert_id}/report", "/api/tables/{table_id}/cups/{asked}", "/api/tables/{table_id}/cups/{asked}/{number}",
 }
 
 
@@ -36,7 +38,7 @@ def test_인터넷_주소로는_손님_화면만_열린다(server):
     visitor = TestClient(app, base_url="https://something.trycloudflare.com", client=("203.0.113.7", 50000))
     for path, methods in app.openapi()["paths"].items():
         for method in methods:
-            answer = visitor.request(method, path.format(table_id="T1", alert_id=1, name="events", on="off"))
+            answer = visitor.request(method, path.format(table_id="T1", alert_id=1, name="events", on="off", asked=1, number=1))
             assert (answer.status_code == 403) == (path not in GUEST), path
 
 

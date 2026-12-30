@@ -76,7 +76,8 @@ async def table_page(table_id: Table) -> HTMLResponse:
     """테이블에 놓는 QR. 알림은 손님 휴대폰에만 뜨고, 이 화면에서는 주소가 바뀔 때 QR만 바뀐다."""
     url = config.phone_url(table_id)
     qr = segno.make(url, error="m").svg_inline(omitsize=True) if url else "<p>QR을 만들고 있어요. 30초쯤 걸려요.</p>"
-    return HTMLResponse((WEB / "table.html").read_text(encoding="utf-8").replace("{{qr}}", qr))
+    page = (WEB / "table.html").read_text(encoding="utf-8")
+    return HTMLResponse(page.replace("{{qr}}", qr).replace("{{minutes}}", str(config.PHOTO_MINUTES)))
 
 
 @app.get("/web/{name}")

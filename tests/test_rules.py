@@ -24,8 +24,10 @@ def test_NPU가_본_동작의_등급은_구본준의_등급과_같다(action):
         ("hand", seen("POUR_LIKE"), "put_in"),
         ("hand", None, "unseen"),  # 판독 실패
         ("cup_moved", None, "moved"),
-        ("cup_missing", None, "unseen"),
+        ("cup_missing", None, "missing"),
+        ("cup_not_found", None, "unseen"),  # 시작하고 아직 찾지 못했다. 누가 옮긴 것이 아니다
         ("camera_lost", None, "unseen"),
+        ("cup_not_picked", None, "not_picked"),
     ],
 )
 def test_무슨_일인지_정한다(kind, observation, result):
@@ -54,5 +56,5 @@ def test_다른_손동작은_사진에서_본_것으로만_정한다(signal):
 
 def test_안전하다고_말하지_않는다():
     for notice in NOTICES.values():
-        assert "안전" not in notice.title + notice.advice
-        assert "정상" not in notice.title + notice.advice
+        said = notice.title + notice.note + notice.advice + notice.ended
+        assert "안전" not in said and "정상" not in said
