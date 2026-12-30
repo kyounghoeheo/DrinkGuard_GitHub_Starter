@@ -29,7 +29,8 @@
 4. 승인을 받으면 큰 작업도 `[x]`로 바꾸고 커밋한다.
 
 ```powershell
-git add .
+git add -- edge/signals.py tests/test_signals.py tasks/tasks-prd-server-web.md
+git diff --cached
 git commit -m "feat: 비전 신호를 서버 형식으로 바꾸기" -m "- 신호 6종을 서버 형식으로 변환" -m "- 시험 추가" -m "PRD 서버 구현, 작업 2.0"
 ```
 
@@ -37,6 +38,7 @@ git commit -m "feat: 비전 신호를 서버 형식으로 바꾸기" -m "- 신�
 
 ## 지킬 것
 
+- [브랜치와 PR 절차](../CONTRIBUTING.md)에 따라 변경할 경로만 올린다.
 - PRD의 ‘하지 않는 것’은 만들지 않는다. 필요해 보이면 먼저 묻는다.
 - `.env`의 키는 커밋, 기록, 대화에 남기지 않는다.
 - 막혔다가 고친 일은 `docs/문제해결_기록.md`에 문제, 바꾼 것, 결과로 남긴다. 평가표의 ‘시행착오 및 개선’ 증빙이 된다.

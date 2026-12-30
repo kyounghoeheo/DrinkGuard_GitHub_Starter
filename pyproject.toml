@@ -25,6 +25,12 @@ dev = [
     "httpx2>=2.18.1",
     "pytest>=9.2.0",
 ]
+# 합성 장면으로 전체 시험을 수행한다. 학습용 GPU 패키지와 모델 다운로드는 생략한다.
+ci = [
+    "numpy==2.5.5",
+    "opencv-contrib-python==5.1.0.95",
+    "pillow==13.0.0",
+]
 # 비전(A 파트)이 쓰는 패키지. 팀원이 시험한 vision/requirements.txt와 같은 버전이다.
 vision = [
     "mediapipe==0.10.35",
