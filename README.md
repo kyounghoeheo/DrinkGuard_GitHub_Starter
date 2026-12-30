@@ -16,6 +16,8 @@
 
 처음 참여하는 팀원은 복제한 폴더의 [docs/START.html](docs/START.html)을 브라우저로 열면 담당 파트별 브랜치 명령을 복사할 수 있습니다.
 
+[최종 시연 영상 보기](https://github.com/kyounghoeheo/DrinkGuard_GitHub_Starter/releases/tag/v1.0-demo)
+
 ## 구현 현황
 
 | 파트 | 폴더 | 지금 되는 것 | 남은 것 |
