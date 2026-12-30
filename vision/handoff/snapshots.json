@@ -1,0 +1,277 @@
+[
+  {
+    "session_id": "sample-session",
+    "view": "clear",
+    "events": []
+  },
+  {
+    "session_id": "sample-session",
+    "view": "partial",
+    "events": [
+      {
+        "session_id": "sample-session",
+        "event_id": "sample-01",
+        "detected_at": "2026-12-28T07:00:00+00:00",
+        "source": "SIMULATED",
+        "local_actions": [
+          "TIP"
+        ],
+        "status": "pending",
+        "level": null,
+        "message": "AI 판독 중",
+        "model": "furiosa-ai/gemma-4-31B-it-FP8-block",
+        "prompt_version": "v4.2",
+        "model_setting": "default"
+      }
+    ]
+  },
+  {
+    "session_id": "sample-session",
+    "view": "clear",
+    "events": [
+      {
+        "session_id": "sample-session",
+        "event_id": "sample-01",
+        "detected_at": "2026-12-28T07:00:00+00:00",
+        "source": "SIMULATED",
+        "local_actions": [
+          "DROP",
+          "TIP"
+        ],
+        "status": "done",
+        "level": "L2",
+        "message": "컵 위에서 무언가를 놓는 듯한 동작이 보입니다.",
+        "model": "furiosa-ai/gemma-4-31B-it-FP8-block",
+        "prompt_version": "v4.2",
+        "model_setting": "default",
+        "action": "DROP_LIKE",
+        "reason": "컵 위에서 모은 손끝이 벌어졌습니다.",
+        "evidence_frames": [
+          3,
+          4,
+          5
+        ],
+        "limitation": "실제 투입 여부는 미확인입니다.",
+        "offset_ms": [
+          -400,
+          -170,
+          0,
+          140,
+          320,
+          560
+        ],
+        "frame_count": 6,
+        "view_at_capture": "partial",
+        "quality_flags": [],
+        "api_ms": 2210,
+        "latency_ms": 2300,
+        "total_ms": 3000,
+        "finished_at": "2026-12-28T07:00:03+00:00"
+      }
+    ]
+  },
+  {
+    "session_id": "sample-session",
+    "view": "partial",
+    "events": [
+      {
+        "session_id": "sample-session",
+        "event_id": "sample-01",
+        "detected_at": "2026-12-28T07:00:00+00:00",
+        "source": "SIMULATED",
+        "local_actions": [
+          "DROP",
+          "TIP"
+        ],
+        "status": "done",
+        "level": "L2",
+        "message": "컵 위에서 무언가를 놓는 듯한 동작이 보입니다.",
+        "model": "furiosa-ai/gemma-4-31B-it-FP8-block",
+        "prompt_version": "v4.2",
+        "model_setting": "default",
+        "action": "DROP_LIKE",
+        "reason": "컵 위에서 모은 손끝이 벌어졌습니다.",
+        "evidence_frames": [
+          3,
+          4,
+          5
+        ],
+        "limitation": "실제 투입 여부는 미확인입니다.",
+        "offset_ms": [
+          -400,
+          -170,
+          0,
+          140,
+          320,
+          560
+        ],
+        "frame_count": 6,
+        "view_at_capture": "partial",
+        "quality_flags": [],
+        "api_ms": 2210,
+        "latency_ms": 2300,
+        "total_ms": 3000,
+        "finished_at": "2026-12-28T07:00:03+00:00"
+      },
+      {
+        "session_id": "sample-session",
+        "event_id": "sample-02",
+        "detected_at": "2026-12-28T07:00:06+00:00",
+        "source": "SIMULATED",
+        "local_actions": [
+          "COVER"
+        ],
+        "status": "pending",
+        "level": null,
+        "message": "AI 판독 중",
+        "model": "furiosa-ai/gemma-4-31B-it-FP8-block",
+        "prompt_version": "v4.2",
+        "model_setting": "default"
+      }
+    ]
+  },
+  {
+    "session_id": "sample-session",
+    "view": "lost",
+    "events": [
+      {
+        "session_id": "sample-session",
+        "event_id": "sample-01",
+        "detected_at": "2026-12-28T07:00:00+00:00",
+        "source": "SIMULATED",
+        "local_actions": [
+          "DROP",
+          "TIP"
+        ],
+        "status": "done",
+        "level": "L2",
+        "message": "컵 위에서 무언가를 놓는 듯한 동작이 보입니다.",
+        "model": "furiosa-ai/gemma-4-31B-it-FP8-block",
+        "prompt_version": "v4.2",
+        "model_setting": "default",
+        "action": "DROP_LIKE",
+        "reason": "컵 위에서 모은 손끝이 벌어졌습니다.",
+        "evidence_frames": [
+          3,
+          4,
+          5
+        ],
+        "limitation": "실제 투입 여부는 미확인입니다.",
+        "offset_ms": [
+          -400,
+          -170,
+          0,
+          140,
+          320,
+          560
+        ],
+        "frame_count": 6,
+        "view_at_capture": "partial",
+        "quality_flags": [],
+        "api_ms": 2210,
+        "latency_ms": 2300,
+        "total_ms": 3000,
+        "finished_at": "2026-12-28T07:00:03+00:00"
+      },
+      {
+        "session_id": "sample-session",
+        "event_id": "sample-02",
+        "detected_at": "2026-12-28T07:00:06+00:00",
+        "source": "SIMULATED",
+        "local_actions": [
+          "COVER"
+        ],
+        "status": "failed",
+        "level": null,
+        "message": "AI 판독 실패 · 직접 확인 필요",
+        "model": "furiosa-ai/gemma-4-31B-it-FP8-block",
+        "prompt_version": "v4.2",
+        "model_setting": "default",
+        "error": "insufficient_frames",
+        "total_ms": 1500,
+        "frame_count": 4,
+        "offset_ms": [
+          -400,
+          -170,
+          0,
+          140
+        ],
+        "quality_flags": [],
+        "view_at_capture": "lost",
+        "finished_at": "2026-12-28T07:00:07.500000+00:00"
+      }
+    ]
+  },
+  {
+    "session_id": null,
+    "view": "lost",
+    "events": [
+      {
+        "session_id": "sample-session",
+        "event_id": "sample-01",
+        "detected_at": "2026-12-28T07:00:00+00:00",
+        "source": "SIMULATED",
+        "local_actions": [
+          "DROP",
+          "TIP"
+        ],
+        "status": "done",
+        "level": "L2",
+        "message": "컵 위에서 무언가를 놓는 듯한 동작이 보입니다.",
+        "model": "furiosa-ai/gemma-4-31B-it-FP8-block",
+        "prompt_version": "v4.2",
+        "model_setting": "default",
+        "action": "DROP_LIKE",
+        "reason": "컵 위에서 모은 손끝이 벌어졌습니다.",
+        "evidence_frames": [
+          3,
+          4,
+          5
+        ],
+        "limitation": "실제 투입 여부는 미확인입니다.",
+        "offset_ms": [
+          -400,
+          -170,
+          0,
+          140,
+          320,
+          560
+        ],
+        "frame_count": 6,
+        "view_at_capture": "partial",
+        "quality_flags": [],
+        "api_ms": 2210,
+        "latency_ms": 2300,
+        "total_ms": 3000,
+        "finished_at": "2026-12-28T07:00:03+00:00"
+      },
+      {
+        "session_id": "sample-session",
+        "event_id": "sample-02",
+        "detected_at": "2026-12-28T07:00:06+00:00",
+        "source": "SIMULATED",
+        "local_actions": [
+          "COVER"
+        ],
+        "status": "failed",
+        "level": null,
+        "message": "AI 판독 실패 · 직접 확인 필요",
+        "model": "furiosa-ai/gemma-4-31B-it-FP8-block",
+        "prompt_version": "v4.2",
+        "model_setting": "default",
+        "error": "insufficient_frames",
+        "total_ms": 1500,
+        "frame_count": 4,
+        "offset_ms": [
+          -400,
+          -170,
+          0,
+          140
+        ],
+        "quality_flags": [],
+        "view_at_capture": "lost",
+        "finished_at": "2026-12-28T07:00:07.500000+00:00"
+      }
+    ]
+  }
+]
