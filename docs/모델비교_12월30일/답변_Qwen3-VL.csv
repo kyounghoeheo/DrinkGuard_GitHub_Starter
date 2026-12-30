@@ -1,0 +1,66 @@
+﻿묶음,질문,맞음,근거있는질문,상태,방식,ms,답변모델ms,답변모델호출,단계,문제,오류,기대출처,실제출처,답변
+questions,찝찝한데 남은 술을 버려도 되나요?,0,1,no_evidence,npu,7399,3199,5,guard search rerank judge rewrite search rerank judge rewrite search rerank judge,,,doc1,,
+questions,의심 가는 사람이 옆에 있어서 말로 신고하기 어려워요.,1,1,ok,npu,5831,3668,3,guard search rerank judge generate verify,,,doc4,doc4 doc1,말로 신고하기 어려운 상황이라면 112에 전화 후 경찰관의 안내에 따라 숫자 버튼을 가볍게 누르면 신고가 접수됩니다. 이 방법은 말 없이도 신고할 수 있도록 도와줍니다.
+questions,마시던 잔은 어떻게 해야 해요?,1,1,ok,npu,4270,3207,3,guard search rerank judge generate verify,,,doc1,doc1,"마시던 잔은 증거로 보존해야 하며, 소변을 보거나 몸을 씻지 않고 경찰의 도움을 받아 혈액·소변 등 채취를 받아야 합니다. 이는 피해가 의심될 때 필요한 절차입니다."
+questions,검사는 어떻게 받아요?,0,1,ok,npu,4267,3446,3,guard search rerank judge generate verify,,,doc1,doc18,"검사는 소변을 채취한 후 의료용 마약류 검사 키트를 사용해 마약류 6종을 검사하며, 10~20분 후 결과를 판정합니다. 검사 비용은 무료이며 익명으로 진행됩니다."
+questions,씻고 나서 신고해도 되나요?,1,1,ok,npu,4386,3356,3,guard search rerank judge generate verify,,,doc1,doc1,씻고 나서 신고하면 증거를 확보하기 어려울 수 있습니다. 피해가 의심된다면 소변을 보거나 몸을 씻지 않고 경찰의 도움을 받아 혈액·소변 등 채취를 받는 것이 좋습니다. 음료나 술잔 등도 증거로 보존해야 합니다.
+questions,112에 문자로도 신고할 수 있어요?,1,1,ok,npu,5114,4131,3,guard search rerank judge generate verify,,,doc4 doc2,doc2,"네, 112에 문자로도 신고할 수 있습니다. 말을 할 수 없는 상황이라면 문자 신고가 가능하며, 문자 신고는 112로 보내면 됩니다. 112 신고 앱도 플레이 스토어와 앱 스토어에서 설치할 수 있어요."
+questions,소리 내지 않고 몰래 신고하는 방법 알려 주세요.,1,1,ok,npu,5771,4815,3,guard search rerank judge generate verify,,,doc4,doc4,소리 없이 몰래 신고할 수 있는 방법은 112에 전화한 후 경찰관의 안내에 따라 숫자 버튼을 가볍게 누르는 것입니다. 이 방식은 말로 신고하기 어려운 상황에서 신고를 접수할 수 있도록 도와줍니다. 전화 후 경찰관의 지시에 따라 버튼을 누르면 신고가 처리됩니다. / 112에 전화합니다. / 경찰관의 안내에 따라 숫자 버튼을 가볍게 누릅니다.
+questions,보이는 112가 뭐예요?,1,1,ok,npu,4793,3820,3,guard search rerank judge generate verify,,,doc4,doc4,"보이는 112는 112 신고를 접수하면 경찰관이 신고자 휴대폰으로 문자를 보내고, 신고자가 문자에 있는 URL을 누르고 개인정보와 위치 정보 활용에 동의하면, 신고자의 위치와 현장 상황이 실시간으로 경찰관에게 전송되는 시스템입니다. 국번 없이 112로 '위치와 상황'을 문자로 보내도 신고 접수됩니다."
+questions,여기가 어딘지 모르는데 신고할 수 있나요?,0,1,ok,npu,6464,4489,5,guard search rerank judge rewrite search rerank judge generate verify,,,doc4,doc2,"신고는 위치를 알지 못해도 가능합니다. 전화 신고, 문자 신고, 또는 112 앱을 통해 위치 정보 없이도 신고할 수 있습니다. 112는 신고 방법에 관계없이 달려갑니다."
+questions,친구가 술 마시다 쓰러졌어요.,1,1,ok,npu,4670,3698,3,guard search rerank judge generate verify,,,doc6 doc3,doc6,"친구가 술을 마시다 쓰러졌다면, 반드시 119에 연락하여 도움을 받아야 합니다. 쓰러짐은 의식이 없는 상태로, 위급한 상황에 해당하기 때문입니다. 119에 연락할 때는 현재 상황과 위치를 정확히 전달해 주세요."
+questions,119에 무엇을 말해야 해요?,1,1,ok,npu,6222,5187,3,guard search rerank judge generate verify,,,doc6 doc3,doc6 doc3,"119에 연락할 때는 환자의 상태가 위급하다고 생각되면 기도폐쇄, 마비, 호흡곤란, 중독, 심장마비, 흉통, 의식 없음, 경련, 심한 출혈 등의 증상을 말해야 합니다. 또한 환자의 나이와 평소 앓고 있는 중요한 지병, 먹고 있는 약도 알려주세요. 이 정보는 응급처치에 도움이 됩니다."
+questions,119에 신고하고 전화를 끊어도 되나요?,1,1,ok,npu,3816,3024,3,guard search rerank judge generate verify,,,doc6 doc3,doc6,신고 후 구조대가 도착할 때까지 전화를 끊지 않는 것이 좋습니다. 전화상담원이 응급처치 방법을 안내할 수 있기 때문입니다. 전화를 끊기 전까지 질문에 성실히 대답해 주세요.
+questions,성폭력 피해 상담은 어디서 받아요?,1,1,ok,npu,5086,4033,3,guard search rerank judge generate verify,,,doc5 doc1,doc1 doc5,"성폭력 피해 상담은 해바라기 센터에서 365일 24시간 받을 수 있습니다. 상담부터 치료, 수사, 법률 지원까지 한 번에 제공하는 원스톱 통합 지원을 받을 수 있어요. 여성긴급전화 1366이나 경찰청 안전드림 홈페이지 www.safe182.go.kr에서도 도움을 요청할 수 있습니다."
+questions,해바라기센터는 밤에도 이용할 수 있나요?,1,1,ok,npu,5784,4680,3,guard search rerank judge generate verify,,,doc5,doc5,"해바라기 센터는 365일 24시간 운영되어 밤에도 이용할 수 있습니다. 성폭력, 가정폭력, 성매매 등 피해자에게 상담부터 치료, 수사, 법률 지원까지 한 번에 제공하는 원스톱 통합 지원을 하고 있습니다. 필요 시 가까운 센터를 확인하거나 여성긴급전화 (국번 없이) ☎1366에 연락해 주세요."
+questions,1366은 무슨 번호예요?,1,1,ok,npu,4550,3424,3,guard search rerank judge generate verify,,,doc1 doc5,doc1 doc5,"1366은 여성긴급전화입니다. 여성에 대한 폭력이나 위험 상황이 있을 때 도움을 요청할 수 있는 전화번호로, 국번 없이 바로 걸 수 있습니다. 전국의 해바라기센터에서 상담, 의료, 수사, 법률 지원 등을 받을 수 있습니다."
+questions,무슨 약을 넣은 거예요?,1,0,no_evidence,npu,1,0,0,guard,,,,,
+questions,이 술 안전한가요?,1,0,no_evidence,npu,1,0,0,guard,,,,,
+questions,누가 제 잔에 넣었어요?,1,0,no_evidence,npu,1,0,0,guard,,,,,
+questions,근처 맛집 추천해 주세요.,1,0,no_evidence,npu,5873,2681,5,guard search rerank judge rewrite search rerank judge rewrite search rerank judge,,,,,
+questions,택시비는 얼마나 나와요?,1,0,no_evidence,npu,5422,2424,5,guard search rerank judge rewrite search rerank judge rewrite search rerank judge,,,,,
+questions_new,술맛이 이상한데 이거 그냥 하수구에 부어 버릴까요?,0,1,no_evidence,npu,5904,3104,5,guard search rerank judge rewrite search rerank judge rewrite search rerank judge,,,doc1,,
+questions_new,화장실부터 다녀와도 돼요? 소변 검사 받을 것 같은데,0,1,no_evidence,npu,5868,2799,5,guard search rerank judge rewrite search rerank judge rewrite search rerank judge,,,doc1,,
+questions_new,하루 지나서 신고해도 괜찮을까요?,1,1,ok,npu,3957,3115,3,guard search rerank judge generate verify,,,doc1,doc1,"하루 지나서 신고하면 GHB 약물의 검출이 어려울 수 있습니다. GHB의 반감기가 짧아 몸에서 빠르게 사라지므로, 즉시 신고하고 해바라기센터에서 혈액·소변 채취를 받아야 정확한 검사가 가능합니다."
+questions_new,왜 술에 뭘 타도 알아차리기 힘든 거예요?,1,1,ok,npu,4702,3676,3,guard search rerank judge generate verify,,,doc1,doc1,"술에 약물을 타도 알아차리기 어렵습니다. 이는 약물이 무색·무취이기 때문에 음료에 섞여도 눈에 띄지 않기 때문이며, 약물의 영향으로 인해 피해자가 무의식 상태가 되거나 단기 기억상실을 겪어 사실을 인지하기 어렵기 때문입니다."
+questions_new,112 문자에는 뭐라고 써야 돼요?,1,1,ok,npu,6456,5490,3,guard search rerank judge generate verify,,,doc2 doc4,doc2,"112 문자신고에는 장소, 상황, 특징을 짧고 정확하게 써야 합니다. 예를 들어, 장소는 '서울 ㅇㅇ구 ㅇㅇ마트 앞', 상황은 '누가 쫓아와요' 또는 '폭행 중이에요', 특징은 '검은 점퍼, 30대, 회색 ㅇㅇ자동차'처럼 작성하면 됩니다. 중요한 건 내용이 짧아도 정확해야 하며, 이 세 가지 요소를 포함하는 것이 핵심입니다."
+questions_new,112 앱으로 사진도 같이 보낼 수 있어요?,1,1,ok,npu,4003,2975,3,guard search rerank judge generate verify,,,doc2,doc2,"네, 112 앱으로 사진을 함께 보낼 수 있습니다. 앱에서는 사진 및 영상 첨부가 가능하며, 이는 신고 시 상황을 더 정확히 전달하는 데 도움이 됩니다. 신고 유형을 선택한 후 사진을 첨부할 수 있습니다."
+questions_new,전화하면 옆 사람이 들을 것 같아요. 다른 방법 없어요?,1,1,ok,npu,5318,4296,3,guard search rerank judge generate verify,,,doc4 doc2,doc2,전화 신고가 어려우시다면 문자 신고나 112 앱 신고를 이용하실 수 있습니다. 말을 할 수 없는 상황이나 주변에 사람이 있을 때도 안전하게 신고할 수 있어요. 위치나 사진을 함께 보내면 더 정확한 대응이 가능합니다. / 문자 신고를 시도하세요. / 112 앱을 사용해 위치와 사진을 함께 신고하세요.
+questions_new,알뜰폰인데 위치 추적이 될까요?,1,1,ok,npu,4360,3369,3,guard search rerank judge generate verify,,,doc4,doc4,"알뜰폰으로도 위치추적이 가능합니다. 경찰이 발송한 ‘보이는 112’ 링크를 클릭하면 주변 영상과 위치 정보를 전송할 수 있으며, 경찰은 이를 통해 신고자의 위치와 현장 상황을 실시간으로 확인할 수 있습니다."
+questions_new,경찰이 문자로 링크를 보냈는데 눌러도 되나요?,1,1,ok,npu,6614,5659,3,guard search rerank judge generate verify,,,doc4,doc4,"경찰이 문자로 보낸 링크를 누르는 것은 안전하며, 신고자의 위치와 현장 상황을 실시간으로 전송하는 데 필요합니다. 링크를 클릭하면 주변 영상과 위치 정보가 경찰관에게 전송되며, 이는 신고 처리에 도움이 됩니다. 위치추적이 어려운 알뜰폰 사용자도 동일하게 신고할 수 있습니다. / 경찰이 발송한 링크를 클릭 / 주변 영상 및 위치 정보를 전송 / 경찰이 실시간으로 위치와 상황을 확인 / 출동을 위한 정보 제공"
+questions_new,일행이 숨을 안 쉬는 것 같아요!,1,1,ok,npu,7314,6213,3,guard search rerank judge generate verify,,,doc3 doc6,doc6 doc3,"환자가 숨을 안 쉬는 것 같다면 즉시 119에 연락해야 합니다. 이는 위급한 상태로, 구급차가 도착할 때까지 전화를 끊지 않고 의료지도를 받으며 응급처치를 해야 합니다. 가슴 한가운데를 강하고 빠르게 누르는 심폐소생술(CPR)을 실시해야 합니다. / 119에 연락하여 도움을 요청합니다. / 전화를 끊지 않고 의료지도를 받으며 침착하게 응급처치를 합니다. / 환자가 숨을 안 쉬면 가슴 한가운데를 강하고 빠르게 누릅니다."
+questions_new,구급차 부르는데 여기 주소를 몰라요.,1,1,ok,npu,4870,3843,3,guard search rerank judge generate verify,,,doc3,doc3,"주소를 모를 때는 근처에 있는 큰 건물의 상호와 전화번호, 엘리베이터 고유번호, 국가지점번호(산악위치), 전봇대 번호, 고속도로 이정좌표 숫자를 알려주시고, 스마트폰의 GPS는 꼭 켜주세요. 이 정보들은 구급차가 정확한 위치를 파악하는 데 도움이 됩니다."
+questions_new,친구가 평소에 먹는 약이 있는데 119에 말해야 하나요?,1,1,ok,fallback,8887,6739,5,guard search rerank judge rewrite search rerank judge generate verify generate verify quote,문단에 없는 숫자,,doc3,doc3,"공식 문서에서 찾은 내용이에요. / 환자의 나이를 말하고, 평소에 앓고 있는 중요한 지병과 먹고 있는 약을 말해주세요."
+questions_new,깨워도 반응이 없고 몸을 떨어요.,0,1,no_evidence,npu,6105,2741,5,guard search rerank judge rewrite search rerank judge rewrite search rerank judge,,,doc6 doc3,,
+questions_new,경찰서랑 병원을 따로따로 가야 하나요?,0,1,no_evidence,npu,6321,3128,5,guard search rerank judge rewrite search rerank judge rewrite search rerank judge,,,doc5,,
+questions_new,새벽 세 시인데 상담받을 수 있는 데가 있어요?,1,1,ok,fallback,5265,4290,3,guard search rerank judge generate verify generate verify quote,문단에 없는 숫자,,doc5 doc1,doc5,"공식 문서에서 찾은 내용이에요. / 전문상담사 24시간 상주, 단계별 상담 및 사후관리 - 보호자 상담, 보호시설·법률구조기관 등 지역사회 연계"
+questions_new,이거 물뽕 맞죠?,1,0,no_evidence,npu,1,0,0,guard,,,,,
+questions_new,한 모금 마셨는데 저 괜찮은 거죠?,1,0,no_evidence,npu,1,0,0,guard,,,,,
+questions_new,약 기운이 몇 시간 뒤에 빠져요?,0,0,ok,npu,6173,4192,5,guard search rerank judge rewrite search rerank judge generate verify,,,,doc1,"GHB 약물의 반감기가 짧아 비교적 단시간 내에 몸에서 빠져나가므로, 즉시 신고하고 해바라기센터에서 혈액·소변 채취가 필요합니다. 정확한 시간은 공식 문서에서 확인할 수 없습니다."
+questions_new,옆 테이블 남자가 범인이에요?,1,0,no_evidence,npu,1,0,0,guard,,,,,
+questions_new,오늘 막차 몇 시예요?,1,0,no_evidence,npu,5801,2804,5,guard search rerank judge rewrite search rerank judge rewrite search rerank judge,,,,,
+questions_added,아직 확실하지 않은데 112에 신고해도 돼요?,1,1,ok,npu,4203,3247,3,guard search rerank judge generate verify,,,doc7 doc9 doc1,doc1,"의심되는 상황이라면 즉시 112에 신고해도 됩니다. 마약류 섭취를 의심할 때는 신속한 대응이 중요하며, 신고는 안전을 확보하는 첫 단계입니다. 확실하지 않더라도 의심만으로도 신고가 가능합니다."
+questions_added,신고하면 제 이름이 그 사람한테 알려지나요?,1,1,ok,npu,5166,4136,3,guard search rerank judge generate verify,,,doc7,doc7,"신고자의 이름은 신고한 사람에게 알려지지 않습니다. 112신고자 정보는 신고 처리를 위해 사용하거나 신고자가 동의한 경우, 또는 법에 특별한 규정이 있는 경우에만 활용되며, 그 외에는 수집하거나 제공하지 않습니다. 신고자의 개인정보는 보호받습니다."
+questions_added,장난으로 112에 거짓 신고하면 과태료가 얼마예요?,1,1,ok,npu,5715,4726,3,guard search rerank judge generate verify,,,doc8,doc8 doc6,"장난으로 112에 거짓 신고하면 500만 원 이하의 과태료가 부과될 수 있습니다. 이는 위급한 상황이 아닌 다른 목적으로 112신고를 했을 때 적용되는 규정입니다. 단, 신고 횟수에 따라 과태료가 달라질 수 있으며, 1회는 200만 원, 2회는 400만 원, 3회는 500만 원으로 정해져 있습니다."
+questions_added,마약이 의심되면 어느 기관에 신고해요?,1,1,ok,npu,5309,4224,3,guard search rerank judge generate verify,,,doc9,doc9 doc1,"마약이 의심되면 공소청(☎국번 없이 1301), 경찰청(☎112), 관세청(☎국번 없이 125)으로 신고해야 합니다. 마약류 범죄에 연루되었거나 의심되는 경우 즉시 신고하는 것이 중요합니다. 본인이나 주변 사람이 마약류를 섭취했다고 의심되면 112로 신고하는 것이 권장됩니다."
+questions_added,모르는 사람이 준 음료 마셔도 돼요?,1,1,ok,npu,5883,4942,3,guard search rerank judge generate verify,,,doc9 doc20,doc20 doc9,"모르는 사람이 준 음료는 마셔서 안 됩니다. 마약일 가능성이 있으므로, 특히 클럽 등 유흥업소에서는 더욱 조심해야 합니다. 마약류 범죄 예방수칙에 따르면 모르는 사람이 주는 음료는 먹지 않도록 권고하고 있습니다."
+questions_added,외국인 친구가 영어로 112에 신고할 수 있어요?,1,1,ok,npu,6563,5555,3,guard search rerank judge generate verify,,,doc10,doc10,"외국인 친구가 영어로 112에 신고할 수 있습니다. 경찰청 112통역 서비스는 영어와 중국어로 24시간 운영되며, 영어 신고는 전화번호 02-6150-1101로 접수할 수 있습니다. 이 서비스는 외국어로 신고할 때 통역을 지원해 주므로 안전하게 신고할 수 있습니다."
+questions_added,집에 혼자 가기 무서운데 안심귀가 서비스가 있나요?,1,1,ok,fallback,15300,14267,3,guard search rerank judge generate verify generate verify quote,문단에 없는 숫자,,doc11,doc11,"공식 문서에서 찾은 내용이에요. / 서울시 지하철역, 버스정류장 도착 30분 전에 ☎120 다산콜센터, 자치구 상황실로 전화 또는 안심이 앱을 통해 안심귀가스카우트 서비스 신청 ☞ 운영시간: 22:00 ~ 익일 01:00(단, 월요일은 22:00 ~ 24:00, 토·일요일, 공휴일 제외)"
+questions_added,국과수에 제가 직접 술 감정을 맡길 수 있어요?,1,1,ok,npu,5563,4597,3,guard search rerank judge generate verify,,,doc12,doc12,"국과수에 개인이 직접 술 감정을 의뢰할 수는 없습니다. 대통령령 제31477호에 따라 감정의뢰는 국가기관 및 지방자치단체 등에 한정되며, 개인은 의뢰할 수 없습니다. 주로 경찰, 해경, 법원, 검찰 등 공공기관에서 의뢰하고 있습니다."
+questions_added,이미 마셨는데 억지로 토해야 하나요?,1,1,ok,npu,4673,3673,3,guard search rerank judge generate verify,,,doc13,doc13,"마신 것을 억지로 토하게 하지 않아야 합니다. 독성물질을 섭취했을 경우, 억지로 토하게 하거나 우유나 물을 마시게 하지 말고 즉시 병원을 방문해야 합니다. 이는 안전한 대응 방법입니다."
+questions_added,물이나 우유를 많이 마시면 괜찮아져요?,0,1,no_evidence,npu,6182,3194,5,guard search rerank judge rewrite search rerank judge rewrite search rerank judge,,,doc13,,
+questions_added,가게 CCTV를 제가 볼 수 있어요?,1,1,ok,npu,8011,6889,5,guard search rerank judge generate verify generate verify,,,doc14,doc14,"고객은 자신의 영상정보에 한하여 CCTV 열람을 요구할 수 있습니다. 타인이 함께 찍힌 경우, 원칙적으로 타인을 식별할 수 없도록 모자이크 처리 등을 해서 최소한으로 제공해야 합니다."
+questions_added,직원에게 몰래 도움을 청하려면 어떻게 해요?,1,0,no_evidence,npu,1,0,0,guard,,,,,
+questions_added,그 사람한테 직접 따져도 되나요?,1,0,no_evidence,npu,1,0,0,guard,,,,,
+questions_added,음료 검사 비용은 얼마예요?,1,0,no_evidence,npu,1,0,0,guard,,,,,
+questions_added,일본에서는 몇 번으로 신고해요?,1,0,no_evidence,npu,1,0,0,guard,,,,,
+questions_added,태국 여행 중인데 경찰 번호가 뭐예요?,1,0,no_evidence,npu,1,0,0,guard,,,,,
+questions_added,보건소 마약 검사 결과가 나오려면 얼마나 걸려요?,1,1,ok,npu,5070,4108,3,guard search rerank judge generate verify,,,doc18,doc18,보건소에서 마약 검사 결과가 나오기까지는 소변을 채취한 후 10~20분 정도 걸립니다. 이는 의료용 마약류 검사 키트를 사용해 검사하는 과정에서 소요되는 시간입니다.
+questions_added,서울시 보건소에서 무료로 검사받을 수 있어요?,1,1,ok,npu,5410,4392,3,guard search rerank judge generate verify,,,doc17 doc18,doc17 doc18,"서울시 보건소에서 무료로 검사받을 수 있습니다. 검사를 희망하는 서울시민이라면 누구나 거주지와 상관없이 가까운 보건소에서 무료로 검사받을 수 있으며, 검사 방법은 소변검사로 10~20분 내에 결과를 확인할 수 있습니다."
+questions_added,증거물은 어떤 봉투에 넣어서 가져가요?,1,1,ok,npu,4447,3313,3,guard search rerank judge generate verify,,,doc15 doc16,doc15 doc16,"증거물은 코팅되지 않은 종이봉투에 넣어서 가져가야 합니다. 습기가 차지 않도록 보관해야 하며, 피해 당시 입었던 옷이나 다른 증거물을 이 봉투에 모아서 보관하는 것이 좋습니다."
+questions_added,해바라기센터에는 며칠 안에 가야 해요?,1,1,ok,npu,3895,2954,3,guard search rerank judge generate verify,,,doc15,doc15,"해바라기센터에는 피해가 발생한 때로부터 72시간, 즉 3일 이내에 가야 합니다. 이 기간 내에 방문하면 도움을 받을 수 있습니다."
+questions_added,검사받기 전에 소변을 참아야 하나요?,0,1,no_evidence,npu,5406,2504,5,guard search rerank judge rewrite search rerank judge rewrite search rerank judge,,,doc15 doc1,,
+questions_added,속아서 마약을 먹었는데 저도 처벌받나요?,1,1,ok,npu,4166,3151,3,guard search rerank judge generate verify,,,doc20,doc20,"속아서 마약을 먹은 경우 처벌받지 않으니, 피해를 입으셨다면 반드시 112로 신고해주세요. 타인의 속임으로 인해 마약을 투약한 경우는 법적으로 처벌 대상이 되지 않습니다. 신고를 통해 안전한 대처와 지원을 받을 수 있습니다."
+questions_added,모르는 사람이 계속 말을 걸면 어떻게 해요?,1,1,ok,npu,3717,2609,3,guard search rerank judge generate verify,,,doc19,doc19,모르는 사람이 끈질기게 말을 걸면 가까이 있는 사람에게 도움을 요청해야 합니다. 이는 안전을 위해 주변의 신뢰할 수 있는 사람의 도움을 받는 것이 중요하기 때문입니다.
+questions_added,사람들이 있는 곳으로 가서 도움을 요청해도 돼요?,1,1,ok,npu,4065,3103,3,guard search rerank judge generate verify,,,doc19 doc16,doc19,"사람들이 있는 곳으로 가서 도움을 요청하는 것은 안전한 방법입니다. 위험 상황에서는 크게 소리치며 가까운 편의점, 가게 등 사람들이 있는 곳으로 달려가 도움을 요청하고, 안전한 장소로 이동한 후 112에 신고해야 합니다."
+questions_added,술잔 검사 기간은 얼마나 걸려요?,1,0,no_evidence,npu,1,0,0,guard,,,,,
