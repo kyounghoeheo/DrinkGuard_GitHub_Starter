@@ -181,14 +181,12 @@ def test_손동작은_사진_6장과_함께_한_번_보낸다(scene, link):
     assert "TIP" in event["signals"] and len(event["frames"]) == 6
 
 
-def test_컵을_못_찾으면_관찰_불가를_한_번_알리고_찾으면_끝낸다(scene, link):
+def test_시작하고_컵을_못_찾으면_한_번_알리고_찾으면_끝낸다(scene, link):
     link.session = 1
     scene.run(2.5, cup=False)
     assert link.kinds == []  # 잠깐 못 찾은 것은 알리지 않는다
     scene.run(5, cup=False)
-    [event] = link.events
-    assert event["kind"] == "cup_missing"
-    assert link.kinds and not scene.watching
+    assert link.kinds == ["cup_not_found"] and not scene.watching
     scene.run(0.5)
     assert link.kinds == ["cup_back"] and scene.watching
 
@@ -231,7 +229,7 @@ def test_들고_움직이는_동안에는_옮겨졌다고_한_번만_알린다(s
     assert link.kinds == ["cup_back"]
 
 
-def test_옮겨진_잔을_다시_찾지_못하면_관찰_불가로_알린다(scene, link):
+def test_옮겨진_잔을_다시_찾지_못하면_안_보인다고_알린다(scene, link):
     link.session = 1
     scene.run(1)
     link.events.clear()
@@ -256,6 +254,21 @@ def test_카메라가_끊기면_알리고_다시_연결되면_이어서_본다(s
     scene.window.broken = False
     scene.run(2)
     assert link.kinds == ["cup_back"] and scene.watching
+
+
+def test_카메라가_돌아왔는데_잔이_없으면_안_보인다고_알린다(scene, link):
+    link.session = 1
+    scene.run(1)
+    link.events.clear()
+    scene.window.unlock()
+    scene.window.active = False
+    scene.run(2, cup=False)
+    assert link.kinds == ["camera_lost"] and scene.window.active
+    scene.run(5, cup=False)
+    [event] = link.events
+    assert event["kind"] == "cup_missing"
+    scene.run(0.5)
+    assert link.kinds == ["cup_missing", "cup_back"] and scene.watching
 
 
 def test_감시_중이_아닐_때_끊긴_카메라는_준비되지_않았다고_한다(scene, link):
@@ -366,7 +379,7 @@ def test_손동작이_휴대폰_알림까지_이어진다(linked, other_phone, m
     assert (alert["level"], alert["title"]) == (level, title)
 
 
-def test_잔_옮김과_관찰_불가도_휴대폰까지_이어진다(linked, other_phone):
+def test_옮겨지거나_안_보이는_잔도_휴대폰까지_이어진다(linked, other_phone):
     linked.run(0.1)
     wait_for(live.cameras["T1"].on)
     other_phone.leave()
@@ -376,7 +389,7 @@ def test_잔_옮김과_관찰_불가도_휴대폰까지_이어진다(linked, oth
     linked.run(4)
     linked.run(1, cup=False)
     alerts = wait_for(lambda: len(other_phone.alerts()) == 2 and other_phone.alerts())
-    assert [alert["title"] for alert in alerts] == ["잔이 옮겨졌어요", "이 시간에는 잔을 확인하지 못했어요"]
+    assert [alert["title"] for alert in alerts] == ["잔이 옮겨졌어요", "잔이 제자리에 보이지 않아요"]
     assert alerts[1]["until"] is None
     linked.run(1)
     wait_for(lambda: other_phone.alerts()[1]["until"])

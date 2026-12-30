@@ -42,16 +42,22 @@ def handle(table_id: str, event: EventIn, source: str) -> EventOut:
         return EventOut(recorded=True)
 
     gap = store.open_gap(session["id"])
-    # 잔이 다시 보이거나, 꺼졌던 노트북에서 신호가 오면 '관찰 불가'가 끝난다.
-    if gap and (event.kind in ("cup_back", "cup_moved") or gap["source"] == "server"):
+    if gap and _ends(gap, event.kind):
         store.close_gap(session["id"], at)
         live.refresh(table_id)
         gap = None
     if event.kind == "cup_back":
         return EventOut(recorded=True)
-    if gap and event.kind in ("cup_missing", "camera_lost"):  # 안 보인다고 이미 알렸다
-        return EventOut(recorded=True, event_id=gap["id"], level="UNKNOWN")
+    if gap and event.kind != "hand":  # 안 보인다고 이미 알렸다
+        return EventOut(recorded=True, event_id=gap["id"], level=gap["level"])
     return _record(session, event.kind, event.observation, at, source, event.signals)
+
+
+def _ends(gap, kind: str) -> bool:
+    """새로 온 신호가 '잔이 안 보인다'를 끝내는지."""
+    if kind in ("cup_back", "cup_moved") or gap["source"] == "server":  # 다시 보이거나, 꺼졌던 노트북이 돌아왔다
+        return True
+    return kind == "cup_missing" and gap["result"] == "unseen"  # 카메라는 돌아왔는데 잔이 없다. 새로 알린다
 
 
 async def _read_and_record(session, event: EventIn, at: float, source: str) -> None:

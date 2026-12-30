@@ -67,13 +67,16 @@ def guest_state(table_id: str, phone: str) -> GuestState:
 
 def _alert(row) -> Alert:
     notice = rules.NOTICES[row["result"]]
+    over = row["until"] is not None
     return Alert(
         id=row["id"],
         level=row["level"],
         label=notice.label,
-        title=row["title"],
+        title=notice.ended if over and notice.ended else row["title"],
+        note=notice.note,
         advice=notice.advice,
         at=row["at"],
+        gap=row["result"] in rules.GAPS,
         until=row["until"],
         closed=row["closed_at"] is not None,
         seen=row["seen_at"] is not None,

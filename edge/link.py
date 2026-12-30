@@ -45,7 +45,7 @@ class Link:
             thread.join()
 
     def send(self, session: int, event: dict) -> None:
-        # 잔 상태는 버리지 않는다. ‘다시 보인다’를 잃으면 ‘관찰 불가’가 끝나지 않는다.
+        # 잔 상태는 버리지 않는다. ‘다시 보인다’를 잃으면 안 보인다는 알림이 끝나지 않는다.
         if event.get("frames") and self._waiting.qsize() >= MAX_WAITING:
             return
         self._waiting.put((session, event))

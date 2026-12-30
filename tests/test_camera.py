@@ -113,9 +113,28 @@ def test_이미지나_찍힌_때가_없는_손_신호는_거절한다(phone, sen
 def test_잔이_안_보이다가_다시_보이면_끝난_시각이_남는다(phone, send, back):
     first = send("cup_missing").json()
     assert send("cup_missing").json()["event_id"] == first["event_id"]  # 같은 일을 두 번 알리지 않는다
-    assert phone.alerts()[0]["until"] is None
+    [alert] = phone.alerts()
+    assert (alert["level"], alert["title"]) == ("L1", "잔이 제자리에 보이지 않아요")
+    assert alert["note"] and alert["gap"] and alert["until"] is None
     send(back)
-    assert phone.alerts()[0]["until"]
+    alert = phone.alerts()[0]
+    assert alert["title"] == "잔이 제자리에 보이지 않았어요" and alert["until"]
+
+
+@pytest.mark.parametrize("kind", ["cup_not_found", "camera_lost"])
+def test_잔에_생긴_일이_아니면_관찰_불가로_알린다(phone, send, kind):
+    assert send(kind).json()["level"] == "UNKNOWN"
+    [alert] = phone.alerts()
+    assert alert["title"] == "이 시간에는 잔을 확인하지 못했어요" and alert["gap"] and alert["until"] is None
+
+
+def test_카메라가_돌아왔는데_잔이_없으면_새로_알린다(phone, send):
+    send("camera_lost")
+    send("cup_missing")
+    send("camera_lost")  # 잔이 없다고 이미 알렸으므로 다시 알리지 않는다
+    lost, missing = phone.alerts()
+    assert lost["level"] == "UNKNOWN" and lost["until"]
+    assert missing["level"] == "L1" and missing["until"] is None
 
 
 def test_손_신호만으로는_잔이_다시_보인다고_하지_않는다(phone, send):
@@ -124,7 +143,7 @@ def test_손_신호만으로는_잔이_다시_보인다고_하지_않는다(phon
     assert phone.alerts()[0]["until"] is None
 
 
-def test_감시를_끝내면_관찰_불가도_끝난다(phone, send):
+def test_감시를_끝내면_안_보인_시간도_끝난다(phone, send):
     send("cup_missing")
     assert phone.come_back().json()["alerts"][0]["until"]
 

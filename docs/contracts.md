@@ -15,7 +15,7 @@
 1. 휴대폰이 `POST /api/tables/T1/guard`로 감시를 시작한다. 카메라는 `GET /api/tables/T1/state`로 받은 감시 번호가 바뀌면 이전 컵 고정을 해제한다. 카메라용 설정은 [edge/config.py](../edge/config.py)에서 읽는다.
 2. 묶음의 `images`, `offset_ms`는 각각 `frames`, `offsets_ms`가 된다. 시각은 6장과 같은 순서이며 단위는 ms다. `offset_ms`의 마지막 값과 현재 시각으로 `started_at`을 구한다. `MOVE`, `BLIND`만 있는 장면은 이 경로에서 제외한다.
 3. `POST /api/tables/T1/events`가 보낸 `recorded=true`는 손동작 판독을 접수했다는 뜻이다. 이때 `level`과 `event_id`는 비어 있을 수 있다. 감시 중이 아니면 `recorded=false`다. 불완전한 묶음은 비전이 전송하지 않는다.
-4. [서버 규칙](../server/rules.py)이 판독 결과와 신호를 합쳐 등급을 정한다. L0은 기록, L1은 확인, L2는 우선 확인, UNKNOWN은 관찰 불가다. 영상으로 음료 성분이나 안전을 판정하지 않는다. 손동작 판독 실패는 한 번 재시도한 뒤 관찰 불가로 기록한다.
+4. [서버 규칙](../server/rules.py)이 판독 결과와 신호를 합쳐 등급을 정한다. L0은 기록, L1은 확인, L2는 우선 확인, UNKNOWN은 관찰 불가다. 보던 잔이 안 보이면 `cup_missing`으로 L1, 시작하고 잔을 한 번도 찾지 못하면 `cup_not_found`로 UNKNOWN이 된다. 영상으로 음료 성분이나 안전을 판정하지 않는다. 손동작 판독 실패는 한 번 재시도한 뒤 관찰 불가로 기록한다.
 5. `GET /api/tables/T1/stream`은 화면 상태를 SSE로 전달한다. `GET /api/tables/T1/me`는 현재 상태를 다시 읽는다. `DELETE /api/tables/T1/guard`는 감시를 시작한 휴대폰이 호출한다. 다른 휴대폰에 사진이나 상세 알림을 보내지 않는다.
 
 ## 도움 요청

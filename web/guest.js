@@ -115,14 +115,14 @@ function duration(seconds, withSeconds = true) {
 }
 
 function when(alert) {
-  if (alert.level !== "UNKNOWN") return clock(alert.at);
+  if (!alert.gap) return `${clock(alert.at)} · 자리 비운 지 ${duration(alert.at - state.started_at, false)}`;
   return alert.until ? `${clock(alert.at)}부터 ${duration(alert.until - alert.at)} 동안` : `${clock(alert.at)}부터 지금까지`;
 }
 
 function unseenSeconds() {
   let total = 0;
   let countedTo = 0; // 겹치는 시간을 두 번 세지 않는다
-  for (const gap of state.alerts.filter((alert) => alert.level === "UNKNOWN").sort((a, b) => a.at - b.at)) {
+  for (const gap of state.alerts.filter((alert) => alert.gap).sort((a, b) => a.at - b.at)) {
     const from = Math.max(gap.at, countedTo);
     const to = gap.until ?? now();
     total += Math.max(0, to - from);
@@ -171,7 +171,7 @@ function show(id) {
 function drawList() {
   const watching = state.status === "watching";
   const warnings = state.alerts.filter((alert) => alert.level !== "UNKNOWN");
-  const lost = state.alerts.some((alert) => alert.level === "UNKNOWN" && !alert.until);
+  const lost = state.alerts.some((alert) => alert.gap && !alert.until);
 
   $("list").dataset.light = !watching ? "off" : lost ? "lost" : "on";
   $("list-title").textContent = !watching ? "감시를 마쳤어요" : lost ? "지금은 잔이 보이지 않아요" : "잔을 보고 있어요";
@@ -227,10 +227,10 @@ function drawAlert(alert) {
   $("alert-hidden").toggleAttribute("hidden", !unseen);
   $("alert-label").textContent = alert.label;
   $("alert-title").textContent = alert.title;
+  $("alert-note").textContent = alert.note;
+  $("alert-note").hidden = !alert.note;
   $("alert-advice").textContent = alert.advice;
-  $("alert-time").textContent = unseen
-    ? when(alert)
-    : `${when(alert)} · 자리 비운 지 ${duration(alert.at - state.started_at, false)}`;
+  $("alert-time").textContent = when(alert);
   $("others").textContent = `다른 알림 ${others}건 보기`;
   $("others").hidden = !others;
 

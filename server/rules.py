@@ -11,13 +11,20 @@ class Notice(NamedTuple):
     label: str
     title: str  # 손님에게 보이는 말
     advice: str = ""
+    note: str = ""  # 까닭을 덧붙일 때
+    ended: str = ""  # 그 일이 끝난 뒤에 title 대신 보이는 말
 
 
 DONT_DRINK = "확인되기 전에는 마시지 마세요"
 
 NOTICES = {
     "put_in": Notice("L2", "우선 확인", "잔에 무언가 넣는 동작이 보였어요", DONT_DRINK),
-    # 카메라 앞을 지나간 것일 수도 있어서 위험하다고 말하지 않는다.
+    # 카메라는 켜져 있는데 보던 잔이 안 보인다. 무엇이 앞을 가렸을 수도 있어서 누가 가져갔다고 말하지 않는다.
+    "missing": Notice(
+        "L1", "확인 필요", "잔이 제자리에 보이지 않아요", DONT_DRINK,
+        note="누가 옮겼거나 무언가에 가려졌을 수 있어요", ended="잔이 제자리에 보이지 않았어요",
+    ),
+    # 카메라가 끊겼거나 NPU가 사진을 읽지 못했다. 잔에 생긴 일이 아니라서 위험하다고 말하지 않는다.
     "unseen": Notice("UNKNOWN", "관찰 불가", "이 시간에는 잔을 확인하지 못했어요", "그동안 있었던 일은 알 수 없어요"),
     "covered": Notice("L1", "확인 필요", "손이 잔 입구를 가렸어요", DONT_DRINK),
     "reached": Notice("L1", "확인 필요", "손끝이 잔 입구에 다가왔어요", DONT_DRINK),
@@ -25,6 +32,8 @@ NOTICES = {
     "moved": Notice("L1", "확인 필요", "잔이 옮겨졌어요", DONT_DRINK),
     "pass": Notice("L0", "기록만", "손이 잔 근처를 지나갔어요"),
 }
+
+GAPS = ("missing", "unseen")  # 잔을 보지 못한 시간. 언제부터 언제까지인지 함께 알린다
 
 # NPU가 사진에서 본 것 → 위의 이름. 등급은 구본준의 ai/schema.py와 같다.
 SEEN = {
@@ -45,7 +54,9 @@ def judge(kind: str, seen: Observation | None, signals: Collection[str] = ()) ->
     """
     if kind == "cup_moved":
         return "moved"
-    if kind != "hand" or seen is None:  # 잔이 안 보이거나, 카메라가 끊겼거나, 사진을 읽지 못했다
+    if kind == "cup_missing":
+        return "missing"
+    if kind != "hand" or seen is None:  # 잔을 아직 찾지 못했거나, 카메라가 끊겼거나, 사진을 읽지 못했다
         return "unseen"
     result = SEEN[seen.action]
     if "DROP" in signals and result not in ("put_in", "covered"):

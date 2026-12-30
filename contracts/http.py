@@ -22,7 +22,8 @@ class Observation(BaseModel):
 
 
 class EventIn(BaseModel):
-    kind: Literal["hand", "cup_moved", "cup_missing", "cup_back", "camera_lost"]
+    # cup_missing은 보던 잔이 안 보일 때, cup_not_found는 감시를 시작하고 아직 한 번도 찾지 못했을 때다
+    kind: Literal["hand", "cup_moved", "cup_missing", "cup_not_found", "cup_back", "camera_lost"]
     started_at: AwareDatetime  # 그 일이 시작된 시각. time.time() 값을 그대로 보내면 된다
     frames: list[str] = Field(default=[], max_length=6)  # base64로 바꾼 JPEG. 저장하지 않는다
     offsets_ms: list[int] = Field(default=[], max_length=6)  # 사진마다 동작이 잡힌 때부터 몇 밀리초 뒤인지
@@ -58,9 +59,11 @@ class Alert(BaseModel):
     level: Level
     label: str
     title: str
+    note: str  # 까닭을 덧붙이는 말. 없으면 빈칸
     advice: str
     at: float
-    until: float | None  # 관찰 불가가 끝난 시각. 아직 안 보이면 None
+    gap: bool  # 잔을 보지 못한 시간이 있는 알림
+    until: float | None  # 그 시간이 끝난 시각. 아직 안 보이면 None
     closed: bool
     seen: bool
 

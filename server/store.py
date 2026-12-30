@@ -9,6 +9,7 @@ from pathlib import Path
 from contracts.rag import Answer
 
 from . import config
+from .rules import GAPS
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS sessions (      -- '자리 비움'부터 '돌아왔어요'까지 한 번
@@ -32,7 +33,7 @@ CREATE TABLE IF NOT EXISTS events (        -- 컵 주변에서 생긴 일
   detail TEXT NOT NULL DEFAULT '',         -- NPU가 적은 판단 근거
   source TEXT NOT NULL,                    -- camera, fake(조작판), server
   at REAL NOT NULL,                        -- 손이 다가온 시각
-  until REAL,                              -- 관찰 불가가 끝난 시각
+  until REAL,                              -- 안 보이던 잔이 다시 보인 시각
   judged_at REAL NOT NULL,                 -- 등급이 정해진 시각
   seen_at REAL,                            -- 휴대폰 화면에 뜬 시각
   closed_at REAL                           -- 손님이 알림을 닫은 시각
@@ -157,16 +158,16 @@ def event_of(event_id: int, owner: str) -> sqlite3.Row | None:
     )
 
 
+_OPEN_GAP = f"session_id = ? AND result IN {GAPS} AND until IS NULL"
+
+
 def open_gap(session_id: int) -> sqlite3.Row | None:
     """잔이 아직 안 보이는 중이면 그 기록."""
-    return _one("SELECT * FROM events WHERE session_id = ? AND level = 'UNKNOWN' AND until IS NULL", session_id)
+    return _one(f"SELECT * FROM events WHERE {_OPEN_GAP}", session_id)
 
 
 def close_gap(session_id: int, until: float) -> None:
-    _run(
-        "UPDATE events SET until = max(at, ?) WHERE session_id = ? AND level = 'UNKNOWN' AND until IS NULL",
-        until, session_id,
-    )
+    _run(f"UPDATE events SET until = max(at, ?) WHERE {_OPEN_GAP}", until, session_id)
 
 
 def mark_seen(event_id: int) -> None:
