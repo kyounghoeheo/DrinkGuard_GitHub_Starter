@@ -423,3 +423,9 @@ button.banner { background: var(--red); color: #1c0304; font-weight: 700; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* RAG 답변에서 여는 팀 안내 두 페이지에만 적용한다. */
+.rag-guide { max-width: 42rem; margin: 0 auto; padding: 28px 20px 48px; }
+.rag-guide .muted { margin: 12px 0 20px; color: var(--muted); }
+.rag-guide .card { padding: 18px 0; border-top: 1px solid var(--line); }
+.rag-guide .card b { display: block; margin-bottom: 6px; color: var(--light); }

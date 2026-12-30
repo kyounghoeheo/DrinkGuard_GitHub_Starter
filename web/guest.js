@@ -283,7 +283,7 @@ function sourceLine(source) {
 
 function quoteLine(source) {
   const quote = make("blockquote", source.quote);
-  quote.append(make("small", source.org));
+  quote.append(make("small", source.summary ? `${source.org} · 요약본` : source.org));
   return quote;
 }
 
