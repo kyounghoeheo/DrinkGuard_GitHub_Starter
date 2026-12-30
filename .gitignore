@@ -37,6 +37,7 @@ outputs/
 !web/ring*.webp
 !docs/손님화면.png
 !docs/조작판.png
+!docs/모델비교_12월30일/장면_*.jpg
 *.heic
 *.tiff
 *.bmp
