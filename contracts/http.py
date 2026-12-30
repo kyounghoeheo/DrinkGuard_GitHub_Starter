@@ -67,6 +67,7 @@ class Alert(BaseModel):
     # 함께 보여 줄 사진. 사진마다 동작이 잡힌 때부터 몇 밀리초 뒤인지 적는다.
     # 사진이 없는 알림이거나 지웠으면 None, 얼굴이 잡혀서 보여 주지 않으면 빈 목록이다.
     photos: list[int] | None
+    report: str  # 112에 신고할 때 쓸 문장
     closed: bool
     seen: bool
 
@@ -83,6 +84,10 @@ class GuestState(BaseModel):
     ended_at: float | None = None
     passes: int = 0  # 손이 지나가기만 해서 알리지 않은 횟수
     alerts: list[Alert] = []
+
+
+class ReportOut(BaseModel):
+    sentence: str  # NPU가 쓴 신고 문장. 쓰지 못했으면 빈칸이고, 휴대폰은 Alert의 report를 그대로 쓴다
 
 
 class ChatIn(BaseModel):

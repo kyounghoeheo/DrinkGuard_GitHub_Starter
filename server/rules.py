@@ -13,23 +13,43 @@ class Notice(NamedTuple):
     advice: str = ""
     note: str = ""  # 까닭을 덧붙일 때
     ended: str = ""  # 그 일이 끝난 뒤에 title 대신 보이는 말
+    # 112에 신고할 때 “새벽 1시 20분쯤 자리를 비운 사이” 뒤에 이어 말할 문장. NPU가 더 자세히 쓰면(report.py) 그것으로 바뀐다.
+    report: str = ""
 
 
 DONT_DRINK = "확인되기 전에는 마시지 마세요"
 
 NOTICES = {
-    "put_in": Notice("L2", "우선 확인", "잔에 무언가 넣는 동작이 보였어요", DONT_DRINK),
+    "put_in": Notice(
+        "L2", "우선 확인", "잔에 무언가 넣는 동작이 보였어요", DONT_DRINK,
+        report="누군가 제 잔에 무언가 넣는 듯한 동작이 카메라에 보였습니다.",
+    ),
     # 카메라는 켜져 있는데 보던 잔이 안 보인다. 무엇이 앞을 가렸을 수도 있어서 누가 가져갔다고 말하지 않는다.
     "missing": Notice(
         "L1", "확인 필요", "잔이 제자리에 보이지 않아요", DONT_DRINK,
         note="누가 옮겼거나 무언가에 가려졌을 수 있어요", ended="잔이 제자리에 보이지 않았어요",
+        report="제 잔이 제자리에 보이지 않은 시간이 있었습니다.",
     ),
     # 카메라가 끊겼거나 NPU가 사진을 읽지 못했다. 잔에 생긴 일이 아니라서 위험하다고 말하지 않는다.
-    "unseen": Notice("UNKNOWN", "관찰 불가", "이 시간에는 잔을 확인하지 못했어요", "그동안 있었던 일은 알 수 없어요"),
-    "covered": Notice("L1", "확인 필요", "손이 잔 입구를 가렸어요", DONT_DRINK),
-    "reached": Notice("L1", "확인 필요", "손끝이 잔 입구에 다가왔어요", DONT_DRINK),
-    "dropped": Notice("L1", "확인 필요", "잔 위에서 무언가 놓는 듯한 손동작이 보였어요", DONT_DRINK),
-    "moved": Notice("L1", "확인 필요", "잔이 옮겨졌어요", DONT_DRINK),
+    "unseen": Notice(
+        "UNKNOWN", "관찰 불가", "이 시간에는 잔을 확인하지 못했어요", "그동안 있었던 일은 알 수 없어요",
+        report="카메라가 제 잔을 확인하지 못한 시간이 있었습니다.",
+    ),
+    "covered": Notice(
+        "L1", "확인 필요", "손이 잔 입구를 가렸어요", DONT_DRINK,
+        report="누군가 손으로 제 잔 입구를 가리는 듯한 모습이 카메라에 보였습니다.",
+    ),
+    "reached": Notice(
+        "L1", "확인 필요", "손끝이 잔 입구에 다가왔어요", DONT_DRINK,
+        report="누군가 제 잔 입구에 손끝을 가져다 대는 듯한 모습이 카메라에 보였습니다.",
+    ),
+    "dropped": Notice(
+        "L1", "확인 필요", "잔 위에서 무언가 놓는 듯한 손동작이 보였어요", DONT_DRINK,
+        report="누군가 제 잔 위에서 무언가 놓는 듯한 손동작이 카메라에 보였습니다.",
+    ),
+    "moved": Notice(
+        "L1", "확인 필요", "잔이 옮겨졌어요", DONT_DRINK, report="제 잔이 다른 자리로 옮겨진 것이 카메라에 보였습니다."
+    ),
     "pass": Notice("L0", "기록만", "손이 잔 근처를 지나갔어요"),
 }
 

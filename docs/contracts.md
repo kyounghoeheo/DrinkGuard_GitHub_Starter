@@ -5,7 +5,7 @@
 | 비전 | 카메라 연결 프로그램 | [Packets](../vision/packet.py)가 6장을 모으면 [hand_event](../edge/signals.py)가 서버 입력으로 바꾼다. | [7개 합성 사례](../tests/test_signals.py) |
 | 카메라 | 서버 | [EventIn / EventOut / CameraState](../contracts/http.py). 서버가 현재 감시 상태를 확인하고 사진을 판독한다. | [카메라 테스트](../tests/test_camera.py) |
 | 서버 | NPU | [read_frames](../server/vlm.py)가 장수, 순서, 실사 얼굴 검사를 맡는다. [inspect_frames](../ai/api.py)는 판독 후 Observation을 돌려준다. | [판독 테스트](../tests/test_vlm.py) |
-| 웹 | 서버 | [ChatIn / ChatOut / GuestState](../contracts/http.py). 휴대폰은 자기 세션의 알림과 사진만 읽는다. | [손님 화면 테스트](../tests/test_guest.py), [사진 테스트](../tests/test_photos.py) |
+| 웹 | 서버 | [ChatIn / ChatOut / GuestState / ReportOut](../contracts/http.py). 휴대폰은 자기 세션의 알림과 사진만 읽는다. | [손님 화면 테스트](../tests/test_guest.py), [사진 테스트](../tests/test_photos.py), [신고 문장 테스트](../tests/test_report.py) |
 | 서버 | RAG | [HelpRequest / Answer / Source](../contracts/rag.py). [서버 연결부](../server/answers.py)가 Rag.run의 답변과 호출 기록을 분리한다. | [답변 테스트](../tests/test_answers.py) |
 
 형식은 `contracts/`에서 한 번만 정의한다. 이전 `server.models`와 `rag.schemas` 경로도 같은 타입을 반환한다. 구조가 바뀌면 보내는 쪽과 받는 쪽의 예시, [통합 시험](../tests/test_contracts.py)을 같은 PR에서 갱신한다. 실행 중인 서버의 `/docs`에서 실제 HTTP 명세를 확인한다.
@@ -28,6 +28,8 @@
 ```
 
 `alert_id`는 해당 휴대폰이 실제로 받은 값으로 바꾼다. `POST /api/chat`의 네 버튼은 `report`, `nearby`, `check`, `drank`다. 직접 질문 `free`는 RAG에서 `question`이 된다. 웹 질문은 최대 200자, RAG 내부 입력은 300자이며 최근 답변된 질문 세 개까지만 포함한다.
+
+`report` 버튼을 누르면 답변과 별도로 112에 말할 문장이 나온다. 휴대폰은 알림에 들어 있는 `report` 문장을 먼저 보여 주고, `POST /api/alerts/{알림 번호}/report`로 NPU가 자세히 쓴 문장(`ReportOut`)을 받아 바꾼다. 빈칸이 오면 처음 문장을 그대로 쓴다.
 
 | RAG 결과 | 웹 상태 | 화면 처리 |
 |---|---|---|

@@ -337,6 +337,15 @@ form button { padding: 0 18px; font-weight: 600; }
 .emergency strong { font-size: 19px; font-weight: 800; line-height: 1.4; }
 .emergency p + p { margin-top: 4px; }
 
+/* 112에 말할 문장 */
+#report { display: grid; gap: 10px; padding: 18px; border: 1px solid var(--line); border-radius: 18px; background: var(--panel); }
+#report h2 { font-size: 18px; font-weight: 700; line-height: 1.4; }
+#report-text { padding: 4px 0; font-size: 18px; font-weight: 500; line-height: 1.6; }
+#report-by:empty { display: none; }
+#report .blank { color: var(--light); }
+#report button { background: var(--bg); font-weight: 600; }
+#report [aria-pressed="true"] { border-color: var(--light); background: var(--light); color: var(--on-light); }
+
 #answer-text { padding-bottom: 16px; font-size: 18px; font-weight: 500; line-height: 1.65; }
 #answer-steps { padding: 0; list-style: none; counter-reset: step; }
 #answer-steps li {

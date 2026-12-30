@@ -10,9 +10,9 @@ from fastapi.sse import EventSourceResponse
 
 from contracts.rag import Answer, HelpRequest
 
-from . import answers, config, fakes, live, photos, store
+from . import answers, config, fakes, live, photos, report, store
 from .access import Phone, Table
-from .models import ChatIn, ChatOut, GuestState
+from .models import ChatIn, ChatOut, GuestState, ReportOut
 
 router = APIRouter(prefix="/api")
 log = logging.getLogger("uvicorn.error")
@@ -102,6 +102,21 @@ async def delete_photos(alert_id: int, phone: Phone) -> None:
     alert = _my_alert(alert_id, phone)
     photos.delete(alert["id"])
     live.refresh(alert["table_id"])
+
+
+@router.post("/alerts/{alert_id}/report")
+async def report_sentence(alert_id: int, phone: Phone) -> ReportOut:
+    """112에 말할 문장을 NPU가 사진에서 본 대로 자세히 쓴다. 휴대폰은 기다리는 동안 정해 둔 문장을 보여 준다."""
+    alert = _my_alert(alert_id, phone)
+    sentence = ""
+    # 사진에서 본 손동작이 있을 때만 쓸 말이 있다.
+    if config.RAG == "real" and alert["kind"] == "hand" and alert["level"] != "UNKNOWN":
+        writing = asyncio.to_thread(report.write, alert["title"], alert["detail"])
+        try:
+            sentence = await asyncio.wait_for(writing, config.REPORT_TIMEOUT_S)
+        except Exception as e:
+            log.warning("신고 문장 실패: %s %.300s", type(e).__name__, e)
+    return ReportOut(sentence=sentence)
 
 
 def _my_alert(alert_id: int, phone: str):

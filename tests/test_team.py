@@ -21,6 +21,7 @@ GUEST = {
     "/api/tables/{table_id}/guard", "/api/tables/{table_id}/me", "/api/tables/{table_id}/stream",
     "/api/alerts/{alert_id}/seen", "/api/alerts/{alert_id}/close", "/api/chat",
     "/api/alerts/{alert_id}/photos", "/api/alerts/{alert_id}/photos/{number}", "/api/alerts/{alert_id}/photos/seen",
+    "/api/alerts/{alert_id}/report",
 }
 
 

@@ -24,7 +24,7 @@ from vision.state import Reading
 
 def test_기존_import와_공통_형식이_같다():
     for module, old, names in [
-        (http, models, ("ChatIn", "ChatOut", "Observation", "EventIn", "EventOut", "GuestState")),
+        (http, models, ("ChatIn", "ChatOut", "Observation", "EventIn", "EventOut", "GuestState", "ReportOut")),
         (rag, schemas, ("HelpRequest", "Answer", "Source")),
     ]:
         for name in names:

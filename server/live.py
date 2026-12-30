@@ -81,6 +81,7 @@ def _alert(row) -> Alert:
         gap=row["result"] in rules.GAPS,
         until=row["until"],
         photos=shots and shots.offsets_ms,
+        report=notice.report,
         closed=row["closed_at"] is not None,
         seen=row["seen_at"] is not None,
     )
