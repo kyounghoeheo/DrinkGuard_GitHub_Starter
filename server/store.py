@@ -119,6 +119,13 @@ def start_session(table_id: str, owner: str) -> bool:
         return False
 
 
+def restart(session_id: int, at: float) -> None:
+    """내 잔을 고른 때부터 시작한 것으로 센다. 그 전에 남은 일이 있으면 그대로 둔다."""
+    _run(
+        "UPDATE sessions SET started_at = ? WHERE id = ? AND id NOT IN (SELECT session_id FROM events)", at, session_id
+    )
+
+
 def end_session(session_id: int) -> None:
     now = time.time()
     _run("UPDATE sessions SET ended_at = ? WHERE id = ? AND ended_at IS NULL", now, session_id)

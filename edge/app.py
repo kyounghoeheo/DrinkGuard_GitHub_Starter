@@ -14,9 +14,11 @@ from functools import partial
 from time import monotonic
 
 from vision.demo import illustrated, sample
+from vision.state import Reading
 from vision.ui import Dashboard
 
 from . import config
+from .cups import Cups
 from .guard import Guard
 from .link import SERVER, Link, call
 
@@ -25,6 +27,7 @@ class LinkedDashboard(Dashboard):
     def __init__(self, root, link, *args, **kwargs):
         # 창이 만들어지자마자 tick()이 불리므로 먼저 만든다
         self.guard = Guard(self, link)
+        self.cups = Cups()
         self.state = ""
         super().__init__(root, *args, **kwargs)
 
@@ -33,9 +36,16 @@ class LinkedDashboard(Dashboard):
         self.guard.step(monotonic())
         self.show_state()
 
+    def show(self, t, frame, cups, hands, objects=(), timing=(0.0, None, None)):
+        if self.demo or timing[1] is not None:  # 고정한 뒤에는 비전이 컵을 0.2초에 한 번만 찾는다. 찾은 화면만 센다
+            self.cups.see(t, cups)
+        # 잔 뒤에 놓인 컵이 화면에서 잔 위에 겹쳐 보이면 비전은 거듭 ‘붓기’로 잡는다. 그냥 놓여 있던 컵은 빼고 넘긴다.
+        super().show(t, frame, cups, hands, self.cups.moving(objects), timing)
+
     def show_state(self):
         link = self.guard.link
-        state = link.problem or ("감시 중" if link.session else "휴대폰의 ‘자리 비움’을 기다리는 중")
+        doing = "컵이 여러 개라 휴대폰에서 고르기를 기다리는 중" if self.guard.choices else "감시 중"
+        state = link.problem or (doing if link.session else "휴대폰의 ‘자리 비움’을 기다리는 중")
         if state != self.state:
             self.state = state
             self.root.title(f"DrinkGuard  |  {state}")
@@ -48,6 +58,11 @@ class LinkedDashboard(Dashboard):
     def fail(self, text):
         print(text)  # 저절로 다시 연결하면 창의 안내는 금방 지워지므로 터미널에도 남긴다
         super().fail(text)
+
+    def choose(self, box) -> None:
+        """이 컵만 본다. 창에서 M을 누르고 컵 둘레를 끌어 지정한 것과 같다."""
+        self.monitor.fix(box)
+        self.item = Reading()
 
     def lock(self) -> bool:
         """컵 위치를 고정하고 보기 시작한다. 컵이 또렷하게 보이지 않으면 False."""

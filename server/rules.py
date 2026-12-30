@@ -35,6 +35,12 @@ NOTICES = {
         "UNKNOWN", "관찰 불가", "이 시간에는 잔을 확인하지 못했어요", "그동안 있었던 일은 알 수 없어요",
         report="카메라가 제 잔을 확인하지 못한 시간이 있었습니다.",
     ),
+    # 컵이 여러 개인데 어느 것이 손님의 잔인지 모른다. 휴대폰에는 알림 대신 고르는 화면이 뜬다.
+    "not_picked": Notice(
+        "UNKNOWN", "관찰 불가", "내 잔을 고를 때까지 지켜보지 못해요", "그동안 있었던 일은 알 수 없어요",
+        ended="내 잔을 고르기 전에는 지켜보지 못했어요",
+        report="카메라가 제 잔을 확인하지 못한 시간이 있었습니다.",
+    ),
     "covered": Notice(
         "L1", "확인 필요", "손이 잔 입구를 가렸어요", DONT_DRINK,
         report="누군가 손으로 제 잔 입구를 가리는 듯한 모습이 카메라에 보였습니다.",
@@ -53,7 +59,7 @@ NOTICES = {
     "pass": Notice("L0", "기록만", "손이 잔 근처를 지나갔어요"),
 }
 
-GAPS = ("missing", "unseen")  # 잔을 보지 못한 시간. 언제부터 언제까지인지 함께 알린다
+GAPS = ("missing", "unseen", "not_picked")  # 잔을 보지 못한 시간. 언제부터 언제까지인지 함께 알린다
 
 # NPU가 사진에서 본 것 → 위의 이름. 등급은 구본준의 ai/schema.py와 같다.
 SEEN = {
@@ -76,6 +82,8 @@ def judge(kind: str, seen: Observation | None, signals: Collection[str] = ()) ->
         return "moved"
     if kind == "cup_missing":
         return "missing"
+    if kind == "cup_not_picked":
+        return "not_picked"
     if kind != "hand" or seen is None:  # 잔을 아직 찾지 못했거나, 카메라가 끊겼거나, 사진을 읽지 못했다
         return "unseen"
     result = SEEN[seen.action]

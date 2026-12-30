@@ -57,7 +57,23 @@
     </div>
   </main>
 
-  <!-- 3. 감시 중, 그리고 감시가 끝난 뒤의 정리. 불빛은 guest.js가 data-light로 바꾼다: on, off, lost -->
+  <!-- 3. 컵이 여러 개일 때 내 잔 고르기. 사진에는 컵만 보이고 나머지는 노트북이 덮어서 보낸다(edge/cups.py) -->
+  <main class="screen" id="pick" hidden>
+    <div class="top">
+      <h1 tabindex="-1">어느 잔이 내 잔인가요?</h1>
+      <p id="pick-why"></p>
+    </div>
+    <div id="cups"></div>
+    <p class="small" id="pick-missing"></p>
+    <div class="bottom">
+      <p class="loading" id="pick-loading"></p>
+      <p class="small" id="pick-how">사진에서 내 잔을 눌러 주세요.</p>
+      <button class="primary" id="pick-ok"></button>
+      <button class="link" id="pick-return"></button>
+    </div>
+  </main>
+
+  <!-- 4. 감시 중, 그리고 감시가 끝난 뒤의 정리. 불빛은 guest.js가 data-light로 바꾼다: on, off, lost -->
   <main class="screen" id="list" data-light="off" hidden>
     <div class="hero" aria-hidden="true">
       <img class="off" src="/web/glass.webp" alt="" width="780" height="720">
@@ -82,7 +98,7 @@
     </div>
   </main>
 
-  <!-- 4. 알림. 색은 guest.js가 body의 data-tone으로 바꾼다: red(L2), amber(L1), unseen(관찰 불가) -->
+  <!-- 5. 알림. 색은 guest.js가 body의 data-tone으로 바꾼다: red(L2), amber(L1), unseen(관찰 불가) -->
   <main class="screen" id="alert" hidden>
     <div class="hero low" id="alert-siren" aria-hidden="true">
       <picture class="red">
@@ -103,6 +119,7 @@
       <p class="small" id="alert-time"></p>
       <button class="link" id="others" hidden></button>
     </div>
+    <button id="pick-again" hidden>내 잔 다시 고르기 <small>고를 때까지 지켜보지 못해요</small></button>
     <!-- 글이 먼저 뜨고 사진은 뒤따라 온다. 칸이 미리 잡혀 있어서 늦게 와도 화면이 밀리지 않는다. -->
     <section id="photos" hidden>
       <button class="link" id="photos-retry" hidden>사진을 불러오지 못했어요. 다시 불러오기</button>
@@ -129,7 +146,7 @@
     </div>
   </main>
 
-  <!-- 5. 도움 답변 -->
+  <!-- 6. 도움 답변 -->
   <main class="screen" id="answer" hidden>
     <div class="asked">
       <p class="small" id="answer-about"></p>

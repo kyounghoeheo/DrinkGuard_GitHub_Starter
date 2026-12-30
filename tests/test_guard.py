@@ -11,6 +11,7 @@ import pytest
 
 from edge import guard
 from edge.app import LinkedDashboard
+from edge.cups import Cups
 from edge.guard import Guard
 from edge.link import Link
 from server import config, live, vlm
@@ -18,8 +19,10 @@ from server.models import Observation
 from vision.demo import sample
 from vision.packet import Packets
 from vision.state import Limits, Monitor, Reading
+from vision.ui import Dashboard
 
 FRAME, CUPS, _ = sample(0, True)
+LEFT, RIGHT = (60, 219, 260, 486), (700, 219, 900, 486)  # 옆 사람의 잔
 
 
 class Window:
@@ -30,12 +33,14 @@ class Window:
         self.active = self.received = True
         self.tool = self.packets = None
         self.monitor, self.item = Monitor(), Reading()
+        self.cups = Cups()
         self.last = 0.0
         self.broken, self.starts = False, 0
 
     def show(self, t, frame, cups, hands):
         self.last = t
         self.frame = frame
+        self.cups.see(t, cups)
         self.item, _ = self.monitor.step(frame.shape, cups, hands, t, Limits(), frame)
         if self.monitor.locked:
             self.packets.update(t, frame, self.item, bool(hands))
@@ -46,8 +51,13 @@ class Window:
         self.packets = Packets(self.folder, "SIMULATED", sink=self.guard.packet)
         return True
 
+    def choose(self, box):
+        self.monitor.fix(box)
+        self.item = Reading()
+
     def unlock(self):
-        self.packets.close()
+        if self.packets:
+            self.packets.close()
         self.packets, self.monitor, self.item = None, Monitor(), Reading()
 
     def start(self):
@@ -63,6 +73,7 @@ class Scene:
         self.guard = self.window.guard = Guard(self.window, link)
         self.now = time.monotonic()
         self.shift = 0  # 컵이 옆으로 옮겨진 거리(픽셀)
+        self.others = []  # 함께 보이는 다른 컵들
 
     def run(self, seconds, cup=True, hands=lambda t: []):
         for i in range(round(seconds * 10)):
@@ -75,7 +86,7 @@ class Scene:
                 elif self.shift:
                     frame = np.roll(FRAME, self.shift, axis=1)
                     cups = [((l + self.shift, u, r + self.shift, b), score) for (l, u, r, b), score in CUPS]
-                self.window.show(self.now, frame, cups, found)
+                self.window.show(self.now, frame, cups + [(box, 0.8) for box in self.others], found)
             self.guard.step(self.now)
 
     @property
@@ -94,12 +105,15 @@ class Sent:
     session = None
     ready = False
     problem = ""
+    picked = (0, 0)
 
     def __init__(self):
         self.events = []
 
-    def send(self, session, event):
-        self.events.append(event)
+    def send(self, session, event, path="events"):
+        self.events.append({"kind": path, **event})
+        if path == "cups":  # 서버는 물어 둔 질문의 번호를 되돌려 준다
+            self.picked = event["asked"], 0
 
     @property
     def kinds(self):
@@ -237,6 +251,162 @@ def test_옮겨진_잔을_다시_찾지_못하면_안_보인다고_알린다(sce
     scene.run(1.5)
     scene.run(4, cup=False)
     assert link.kinds == ["cup_moved", "cup_missing"]
+
+
+# ── 컵이 여러 개일 때 ─────────────────────────────
+
+
+def pick(link, number):
+    """휴대폰에서 number번 컵을 고른다. 묻지 않았으면 실패한다."""
+    [question] = [event for event in link.events if event["kind"] == "cups"]
+    link.events.clear()
+    link.picked = question["asked"], number
+    return question
+
+
+def locked_on(scene):
+    return scene.window.monitor.locked and scene.window.monitor.locked[0]
+
+
+def test_컵이_여러_개면_휴대폰에_묻고_고른_컵만_본다(scene, link):
+    scene.others = [LEFT, RIGHT]
+    scene.run(2)
+    assert link.cups == 3 and link.events == []  # 시작하기 전에는 사진을 보내지 않는다
+    link.session = 1
+    scene.run(10)
+    assert not scene.watching
+    question = pick(link, 2)  # 고를 때까지 한 번만 묻고, 못 찾았다고 알리지 않는다
+    assert len(question["boxes"]) == 3 and not question["again"]
+    scene.run(0.3)
+    assert link.kinds == ["cup_back"] and locked_on(scene) == CUPS[0][0]
+    scene.run(3, hands=fingertip)
+    assert link.kinds == ["hand"]
+
+
+def test_컵_하나를_잠깐_놓쳤다고_남은_컵에_고정하지_않는다(scene, link):
+    scene.others = [LEFT]
+    scene.run(2)
+    link.session = 1
+    scene.run(0.2, cup=False)  # 이 화면에는 옆 사람의 잔만 보인다
+    assert link.kinds == ["cups"] and not scene.watching
+
+
+def test_컵_하나를_두_번_잡으면_묻지_않고_바로_본다(scene, link):
+    left, top, right, bottom = CUPS[0][0]
+    scene.others = [(left + 2, top - 3, right + 1, bottom)]
+    scene.run(2)
+    link.session = 1
+    scene.run(0.3)
+    assert link.kinds == ["cup_back"] and locked_on(scene) == CUPS[0][0]
+
+
+def test_옆에_놓인_컵을_비전이_붓기로_잡지_않는다(monkeypatch):
+    passed = []
+    monkeypatch.setattr(Dashboard, "show", lambda self, t, frame, cups, hands, objects, timing: passed.append(objects))
+    window = LinkedDashboard.__new__(LinkedDashboard)
+    window.demo, window.cups = True, Cups()
+    for i in range(80):
+        window.show(i / 10, FRAME, [*CUPS, (RIGHT, 0.8)], [], [(RIGHT, 0.8)])
+    assert passed[0] and not passed[-1]
+
+
+def test_내_잔이_없어지면_남은_옆_사람의_잔에_고정하지_않는다(scene, link):
+    scene.others = [LEFT]
+    link.session = 1
+    scene.run(1)
+    pick(link, 2)
+    scene.run(1)
+    link.events.clear()
+    scene.run(6, cup=False)
+    assert not scene.watching
+    question = link.events[-1]
+    assert link.kinds == ["cup_moved", "cups"] and question["again"] and len(question["boxes"]) == 1
+
+
+def test_여러_컵_사이에서_옮겨진_내_잔은_다시_고르면_이어서_본다(scene, link):
+    scene.others = [LEFT]
+    link.session = 1
+    scene.run(1)
+    pick(link, 2)
+    scene.run(1)
+    link.events.clear()
+    scene.shift = 190
+    scene.run(3)
+    assert link.events[0]["kind"] == "cup_moved"
+    assert pick(link, 2)["again"]
+    scene.run(0.3)
+    assert link.kinds == ["cup_back"] and locked_on(scene)[0] == CUPS[0][0][0] + 190
+
+
+def test_옆에_있던_컵을_치운_뒤에는_옮겨져도_묻지_않는다(scene, link):
+    link.session = 1
+    scene.run(1)
+    scene.others = [LEFT]
+    scene.run(2)
+    scene.others = []
+    scene.run(2)
+    link.events.clear()
+    scene.shift = 190
+    scene.run(4)
+    assert link.kinds == ["cup_moved", "cup_back"] and scene.watching
+
+
+def test_고른_컵을_그사이_치웠으면_다시_묻는다(scene, link):
+    scene.others = [LEFT, RIGHT]
+    link.session = 1
+    scene.run(1)
+    pick(link, 3)
+    scene.others = [LEFT]
+    scene.run(5)
+    assert not scene.watching
+    assert len(pick(link, 1)["boxes"]) == 2
+
+
+def test_새_컵이_놓이면_사진을_바꿔_묻는다(scene, link):
+    scene.others = [LEFT]
+    link.session = 1
+    scene.run(5)
+    assert link.kinds == ["cups"]
+    scene.others = [LEFT, RIGHT]
+    scene.run(5)
+    assert len(pick(link, 3)["boxes"]) == 3
+
+
+def test_서버가_물어본_것을_잊었으면_다시_묻는다(scene, link):
+    scene.others = [LEFT]
+    link.session = 1
+    scene.run(1)
+    scene.run(5)
+    assert link.kinds == ["cups"]
+    link.picked = (0, 0)  # 서버를 껐다 켰다
+    scene.run(1)
+    assert link.kinds == ["cups"]
+
+
+def test_고르다가_감시가_끝나면_다음_감시로_넘어가지_않는다(scene, link):
+    scene.others = [LEFT]
+    link.session = 1
+    scene.run(1)
+    pick(link, 1)
+    scene.run(0.1)
+    link.session, scene.others = None, []
+    scene.run(3)
+    link.session = 2
+    scene.run(0.3)
+    assert locked_on(scene) == CUPS[0][0]
+
+
+def test_카메라가_돌아오면_다시_묻지_않고_같은_자리의_잔을_본다(scene, link):
+    scene.others = [LEFT, RIGHT]
+    link.session = 1
+    scene.run(1)
+    pick(link, 2)
+    scene.run(1)
+    link.events.clear()
+    scene.window.unlock()
+    scene.window.active = False
+    scene.run(2)
+    assert link.kinds == ["camera_lost", "cup_back"] and locked_on(scene) == CUPS[0][0]
 
 
 # ── 카메라가 끊겼을 때 ────────────────────────────
@@ -393,6 +563,26 @@ def test_옮겨지거나_안_보이는_잔도_휴대폰까지_이어진다(linke
     assert alerts[1]["until"] is None
     linked.run(1)
     wait_for(lambda: other_phone.alerts()[1]["until"])
+
+
+def test_여러_컵_중에_휴대폰에서_고른_잔의_알림만_온다(linked, other_phone, monkeypatch):
+    monkeypatch.setattr(vlm, "read_frames", lambda *photos: Observation(action="COVER"))
+    linked.others = [LEFT, RIGHT]
+    linked.run(1)
+    wait_for(lambda: live.cameras["T1"].cups == 3)
+    assert other_phone.leave().json()["cups"]["asked"] == 0
+    wait_for(lambda: linked.guard.link.session)
+    linked.run(0.3)
+    cups = wait_for(lambda: other_phone.state()["cups"]["asked"] and other_phone.state()["cups"])
+    assert len(cups["boxes"]) == 3
+    assert other_phone.call("GET", f"/api/tables/T1/cups/{cups['asked']}").content.startswith(b"\xff\xd8")
+    other_phone.call("POST", f"/api/tables/T1/cups/{cups['asked']}/2")
+    wait_for(lambda: linked.guard.link.picked == (cups["asked"], 2))
+    linked.run(0.5)
+    wait_for(lambda: other_phone.state()["cups"] is None)
+    linked.run(3, hands=fingertip)
+    [alert] = wait_for(other_phone.alerts)
+    assert alert["title"] == "손이 잔 입구를 가렸어요" and len(alert["photos"]) == 6
 
 
 def test_카메라가_준비되지_않으면_휴대폰에서_시작할_수_없다(linked, other_phone):

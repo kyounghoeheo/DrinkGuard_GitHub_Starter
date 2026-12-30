@@ -14,9 +14,9 @@ COVERED = Observation(action="COVER", reason="손이 잔 입구를 가렸습니�
 
 
 def test_노트북은_감시_중인지_물어볼_수_있다(server, other_phone):
-    assert server.get("/api/tables/T1/state").json() == {"watching": False, "session": None}
+    assert server.get("/api/tables/T1/state").json() == {"watching": False, "session": None, "asked": 0, "picked": 0}
     other_phone.leave()
-    assert server.get("/api/tables/T1/state").json() == {"watching": True, "session": 1}
+    assert server.get("/api/tables/T1/state").json() == {"watching": True, "session": 1, "asked": 0, "picked": 0}
 
 
 def test_감시_중이_아닐_때_온_신호는_버린다(server, send):

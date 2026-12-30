@@ -3,6 +3,7 @@
 import asyncio
 import logging
 import time
+from base64 import b64decode
 from collections.abc import AsyncIterable
 
 from fastapi import APIRouter, HTTPException, Response
@@ -10,9 +11,9 @@ from fastapi.sse import EventSourceResponse
 
 from contracts.rag import Answer, HelpRequest
 
-from . import answers, config, fakes, live, photos, report, store
+from . import answers, camera, config, fakes, live, photos, report, store
 from .access import Phone, Table
-from .models import ChatIn, ChatOut, GuestState, ReportOut
+from .models import ChatIn, ChatOut, Cups, CupsIn, EventIn, GuestState, ReportOut
 
 router = APIRouter(prefix="/api")
 log = logging.getLogger("uvicorn.error")
@@ -30,9 +31,12 @@ BUTTONS = {
 
 @router.post("/tables/{table_id}/guard")
 async def start(table_id: Table, phone: Phone) -> GuestState:
-    if not live.cameras[table_id].on():
+    cam = live.cameras[table_id]
+    if not cam.on():
         raise HTTPException(503, "카메라가 연결되지 않아 시작할 수 없어요.")
-    if not store.start_session(table_id, phone) and store.active_session(table_id)["owner"] != phone:
+    if store.start_session(table_id, phone):
+        cam.question = Cups() if cam.cups > 1 else None  # 컵이 여러 개면 곧 노트북이 고를 사진을 보낸다
+    elif store.active_session(table_id)["owner"] != phone:
         raise HTTPException(409, "이미 감시 중이에요.")
     live.refresh(table_id)
     return live.guest_state(table_id, phone)
@@ -43,10 +47,37 @@ async def end(table_id: Table, phone: Phone) -> GuestState:
     session = store.active_session(table_id)
     if session and session["owner"] != phone:
         raise HTTPException(403, "감시를 시작한 휴대폰에서만 끌 수 있어요.")
-    if session:
-        store.end_session(session["id"])
-        live.refresh(table_id)
+    camera.end(table_id)
     return live.guest_state(table_id, phone)
+
+
+# ── 컵이 여러 개일 때 내 잔 고르기 ────────────────────────────────
+
+
+@router.get("/tables/{table_id}/cups/{asked}")
+async def cups_picture(table_id: Table, asked: int, phone: Phone) -> Response:
+    picture = b64decode(_my_question(table_id, asked, phone).picture)
+    return Response(picture, media_type="image/jpeg", headers={"Cache-Control": "no-store"})
+
+
+@router.post("/tables/{table_id}/cups/{asked}/{number}")
+async def pick(table_id: Table, asked: int, number: int, phone: Phone) -> GuestState:
+    """고른 컵을 적어 둔다. 노트북이 1초 안에 알고 그 컵을 지켜보기 시작하면 cup_back을 보낸다."""
+    question = _my_question(table_id, asked, phone)
+    if not 1 <= number <= len(question.boxes):
+        raise HTTPException(404, "없는 컵이에요.")
+    question.picked = number
+    if config.CAMERA == "fake":  # 고정해 줄 노트북이 없다
+        camera.handle(table_id, EventIn(kind="cup_back", started_at=time.time()), source="fake")
+    live.refresh(table_id)
+    return live.guest_state(table_id, phone)
+
+
+def _my_question(table_id: str, asked: int, phone: str) -> CupsIn:
+    session, question = store.active_session(table_id), live.cameras[table_id].question
+    if not session or session["owner"] != phone or not question or question.asked != asked or not asked:
+        raise HTTPException(404, "사진이 바뀌었어요. 다시 골라 주세요.")
+    return question
 
 
 # ── 화면에 보여 줄 상태 ───────────────────────────────────────────

@@ -27,6 +27,7 @@ def test_NPU가_본_동작의_등급은_구본준의_등급과_같다(action):
         ("cup_missing", None, "missing"),
         ("cup_not_found", None, "unseen"),  # 시작하고 아직 찾지 못했다. 누가 옮긴 것이 아니다
         ("camera_lost", None, "unseen"),
+        ("cup_not_picked", None, "not_picked"),
     ],
 )
 def test_무슨_일인지_정한다(kind, observation, result):

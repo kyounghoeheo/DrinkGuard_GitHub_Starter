@@ -14,13 +14,13 @@
 
 비전 창을 그대로 이어받은 프로그램 `edge/app.py`가 비전과 서버를 잇습니다. 켜는 방법은 [README](../README.md)의 ‘서버와 비전 함께 켜기’에 있습니다.
 
-- **1초마다** `GET /api/tables/T1/state`를 부릅니다. `session`에 번호가 있으면 컵 위치를 고정하고 보기 시작합니다. 번호가 바뀌면 새 감시이므로 다시 고정하고, 비어 있으면(`null`) 풉니다. 5초 넘게 부르지 않으면 서버가 카메라가 꺼진 것으로 보고 손님에게 ‘관찰 불가’를 알립니다.
+- **1초마다** `GET /api/tables/T1/state?cups=보이는 컵의 수`를 부릅니다. `session`에 번호가 있으면 컵 위치를 고정하고 보기 시작합니다. 번호가 바뀌면 새 감시이므로 다시 고정하고, 비어 있으면(`null`) 풉니다. 5초 넘게 부르지 않으면 서버가 카메라가 꺼진 것으로 보고 손님에게 ‘관찰 불가’를 알립니다.
 - **일이 생기면** `POST /api/tables/T1/events`로 보냅니다.
 
 | `kind` | 비전에서 언제 보내나 | 손님에게 보이는 것 |
 | --- | --- | --- |
 | `hand` | `TIP`, `COVER`, `DROP`, `POUR` 중 하나가 잡히고 사진 6장이 모였을 때 | 판독 결과에 따라 L0(알림 없음), L1, L2 |
-| `cup_moved` | `MOVE`가 잡혔을 때. 잔이 새 자리에 1초쯤 가만히 있으면 거기서 다시 고정한다 | L1 “잔이 옮겨졌어요” |
+| `cup_moved` | `MOVE`가 잡혔을 때. 잔이 새 자리에 1초쯤 가만히 있으면 거기서 다시 고정한다. 옆에 다른 컵이 있었으면 고정하지 않고 [어느 것이 내 잔인지 묻는다](#컵이-여러-개일-때-내-잔-고르기-edgecupspy) | L1 “잔이 옮겨졌어요” |
 | `cup_missing` | 보던 잔이 안 보일 때. `BLIND`가 잡혔거나, 옮겨진 잔을 3초 동안 다시 찾지 못했을 때 | L1 “잔이 제자리에 보이지 않아요” |
 | `cup_not_found` | 감시를 시작하고 3초가 지나도 잔을 한 번도 찾지 못했을 때 | 관찰 불가 시작 |
 | `cup_back` | 컵이 다시 보일 때, 새로 고정했을 때. 이미 보이던 중이면 아무 일도 일어나지 않는다 | 안 보인 시간이나 관찰 불가가 끝난 시각 |
@@ -36,17 +36,33 @@
 
 비전 코드에서 빌려 쓰는 이름은 아래와 같습니다. 5차에서 이름이 바뀌면 `edge/guard.py`와 `edge/app.py`도 고쳐야 합니다. `uv run pytest`를 돌리고 `uv run -m edge.app --demo`를 켜 보면 어긋난 곳이 나옵니다.
 
-- `vision/ui.py`의 `Dashboard`: `tick`, `toggle`, `unlock`, `start`, `fail`, `active`, `received`, `last`, `tool`, `item`, `note`, `demo`, `demo_base`
-- `vision/state.py`의 `Monitor`: `locked`, `position.status`, `position.start`
+- `vision/ui.py`의 `Dashboard`: `tick`, `show`, `toggle`, `unlock`, `start`, `fail`, `active`, `received`, `last`, `frame`, `tool`, `item`, `note`, `demo`, `demo_base`
+- `vision/state.py`의 `Monitor`: `locked`, `manual`, `fix`, `position.status`, `position.start`. `Reading`도 씁니다
 - `vision/packet.py`의 `Packets`: `sink`, `pending`, `update`, 넘겨주는 JSON의 `actions`, `offset_ms`, `images`, `source`
 - `vision/demo.py`의 `sample`, `illustrated`: 카메라 없이 시연할 때 사진에 손 그림을 얹는 데 씁니다
 
+## 컵이 여러 개일 때 내 잔 고르기 (`edge/cups.py`)
+
+비전은 컵이 하나일 때만 저절로 고정합니다. 여러 개면 손님이 휴대폰에서 고른 컵을, 비전 창에서 M으로 지정한 것과 똑같이(`Monitor.fix`) 정해 줍니다. 비전은 고칠 것이 없습니다.
+
+1. 최근 1.5초의 화면에서 같은 자리에 자주 보인 컵만 셉니다. 한 화면에서 컵 하나를 놓쳤다고 남은 컵에 고정하지 않으려는 것입니다. 유리잔 하나를 ‘컵’과 ‘와인잔’으로 두 번 잡은 것은 하나로 셉니다.
+2. 컵이 여러 개면 `POST /api/tables/T1/cups`로 사진과 컵의 자리를 보냅니다. 사진은 컵이 있는 네모만 남기고 모두 덮습니다.
+3. 손님이 고르면 서버가 `state`의 답에 `asked`(질문 번호)와 `picked`(고른 컵의 번호)를 넣습니다. 비전은 그 자리에 지금 컵이 보이면 고정하고 `cup_back`을 보냅니다. 서버는 이때 사진을 지웁니다.
+
+- 컵이 하나면 묻지 않고 바로 고정합니다. 비전 창에서 M으로 지정해 두었으면 컵이 여러 개여도 묻지 않습니다.
+- 지켜보던 잔이 없어지거나 옮겨지면, 그때 옆에 다른 컵이 있었는지를 봅니다. 있었으면 컵이 하나만 남아도 고정하지 않고 다시 묻습니다. 남은 것이 옆 사람의 잔일 수 있기 때문입니다.
+- 카메라가 끊겼다가 돌아왔을 때 같은 자리에 컵이 있으면 묻지 않고 이어서 봅니다.
+- 새 컵이 놓이면 사진을 다시 보냅니다. 그때 앞 사진의 번호로는 고를 수 없습니다.
+- 고르는 동안은 잔을 지켜보지 못합니다. 처음 시작할 때는 고른 때부터 시간을 세고, 도중에 다시 물을 때는 ‘잔을 확인하지 못한 시간’에 넣습니다.
+- 잔 뒤에 놓인 컵이 화면에서 잔 입구 위로 겹쳐 보이면 비전은 가만히 있는 컵도 ‘붓기’로 거듭 잡습니다. 그래서 같은 자리에 5초 넘게 있던 컵은 비전에 넘기는 `objects`에서 뺍니다. 누가 그 컵을 들면 자리가 달라지므로 다시 넘깁니다.
+- 휴대폰은 `GET /api/tables/T1/cups/{asked}`로 사진을 받고 `POST /api/tables/T1/cups/{asked}/{번호}`로 고릅니다. ‘자리 비움’을 누른 휴대폰만 쓸 수 있습니다.
+
 ## 사진 판독 (`ai/` → `server/vlm.py`)
 
-`hand` 신호가 오면 서버가 `read_frames(frames, offsets_ms, simulated)`를 부릅니다. 하는 일은 세 가지입니다.
+`hand` 신호가 오면 서버가 하는 일은 세 가지입니다.
 
-1. 카메라 사진이면 얼굴이 있는지 봅니다. 있으면 NPU로 보내지 않고 `UNOBSERVABLE`로 답합니다. 손님에게도 사진을 보여 주지 않습니다. `ai/worker.py`와 같은 검사입니다.
-2. `ai.prompt.prompt`로 지시문을 만들고 `ai.client.chat`으로 NPU에 사진 6장과 함께 보냅니다.
+1. 카메라 사진이면 얼굴이 있는지 봅니다. 있으면 NPU로 보내지 않고 `UNOBSERVABLE`로 답합니다. 손님에게도 사진을 보여 주지 않습니다. `ai/worker.py`와 같은 검사이고, 0.5초쯤 걸려서 알림마다 한 번만 합니다.
+2. `ai.prompt.prompt`로 지시문을 만들고 `ai.client.chat`으로 NPU에 사진 6장과 함께 보냅니다. 여기부터는 `read_frames(frames, offsets_ms, simulated, face)`가 합니다. `face`는 1번의 답입니다.
 3. `ai.schema.parse`로 답을 검사합니다. 형식이 틀리면 실패로 칩니다.
 
 NPU의 답 가운데 서버가 쓰는 값은 세 개입니다.

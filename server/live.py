@@ -6,13 +6,15 @@ from collections import defaultdict
 from contextlib import contextmanager
 
 from . import config, photos, rules, store
-from .models import Alert, GuestState
+from .models import Alert, Cups, GuestState
 
 
 class Camera:
     def __init__(self):
         self.called_at = 0.0  # 노트북이 마지막으로 신호를 보낸 시각
         self.fake_on = True  # CAMERA=fake일 때 조작판이 끄고 켠다
+        self.cups = 0  # 노트북에 지금 보이는 컵의 수
+        self.question: Cups | None = None  # 어느 것이 내 잔인지 손님에게 물어 둔 것
 
     def on(self) -> bool:
         if config.CAMERA == "fake":
@@ -63,6 +65,7 @@ def guest_state(table_id: str, phone: str) -> GuestState:
         state.started_at, state.ended_at = session["started_at"], session["ended_at"]
         state.passes = sum(row["level"] == "L0" for row in rows)
         state.alerts = [_alert(row) for row in rows if row["level"] != "L0"]
+        state.cups = cameras[table_id].question if active else None
     return state
 
 

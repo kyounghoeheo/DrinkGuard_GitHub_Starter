@@ -42,6 +42,18 @@ def drawings(name: str) -> dict:
     return {"frames": frames, "offsets_ms": OFFSETS_MS, "simulated": True}
 
 
+def cups() -> dict:
+    """컵이 세 개 놓인 그림. 노트북이 컵을 고르라고 보내는 사진과 같다."""
+    from edge.cups import picture
+    from vision.demo import sample
+
+    frame, [((left, top, right, bottom), _)], _ = sample(0, True)
+    boxes = [(left + shift, top, right + shift, bottom) for shift in (-300, 0, 300)]
+    for x, y, r, b in boxes:
+        frame[y:b, x:r] = frame[top:bottom, left:right]
+    return picture(frame, boxes)
+
+
 _CAMPUS = dict(
     doc_id="doc1",
     title="캠퍼스 안심 소식지, 마약류 이용 성범죄 편",

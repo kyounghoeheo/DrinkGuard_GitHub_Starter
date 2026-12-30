@@ -9,7 +9,7 @@ from fastapi import APIRouter, Depends
 
 from . import config, live, photos, rules, store, vlm
 from .access import Table, team_only
-from .models import CameraState, EventIn, EventOut, Observation
+from .models import CameraState, Cups, CupsIn, EventIn, EventOut, Observation
 
 router = APIRouter(prefix="/api/tables/{table_id}", dependencies=[Depends(team_only)])
 log = logging.getLogger("uvicorn.error")
@@ -17,16 +17,55 @@ _reading: set[asyncio.Task] = set()  # 판독이 끝날 때까지 작업을 붙�
 
 
 @router.get("/state")
-async def state(table_id: Table) -> CameraState:
-    """노트북이 1초마다 물어본다. 이 신호가 끊기면 카메라가 꺼진 것으로 본다."""
-    live.cameras[table_id].called_at = time.time()
-    session = store.active_session(table_id)
-    return CameraState(watching=session is not None, session=session["id"] if session else None)
+async def state(table_id: Table, cups: int = 0) -> CameraState:
+    """노트북이 1초마다 물어본다. 이 신호가 끊기면 카메라가 꺼진 것으로 본다. cups는 지금 보이는 컵의 수."""
+    cam = live.cameras[table_id]
+    cam.called_at, cam.cups = time.time(), cups
+    session, question = store.active_session(table_id), cam.question or Cups()
+    return CameraState(
+        watching=session is not None, session=session["id"] if session else None,
+        asked=question.asked, picked=question.picked,
+    )
 
 
 @router.post("/events")
 async def receive(table_id: Table, event: EventIn) -> EventOut:
     return handle(table_id, event, source="camera")
+
+
+@router.post("/cups")
+async def which_cup(table_id: Table, question: CupsIn) -> EventOut:
+    """컵이 여러 개라 어느 것이 손님의 잔인지 모를 때. 휴대폰에 사진을 보여 주고 고르게 한다."""
+    return ask(table_id, question)
+
+
+def ask(table_id: str, question: CupsIn) -> EventOut:
+    session = store.active_session(table_id)
+    if session is None:
+        return EventOut(recorded=False)
+    if question.again:
+        _not_picked(session, time.time())
+    live.cameras[table_id].question = question
+    live.refresh(table_id)
+    return EventOut(recorded=True)
+
+
+def _not_picked(session, since: float) -> None:
+    """잔을 고르기 전이라 지켜보지 못한 시간을 남긴다. 알림 대신 고르는 화면이 뜨므로 처음부터 닫아 둔다."""
+    if store.open_gap(session["id"]) is None:
+        event = EventIn(kind="cup_not_picked", started_at=since)
+        store.close_event(_record(session, event, None, since, source="camera").event_id)
+
+
+def end(table_id: str) -> None:
+    session, cam = store.active_session(table_id), live.cameras[table_id]
+    if session is None:
+        return
+    if cam.question and not cam.question.again:  # 고르지 않고 끝냈으니 한 번도 지켜보지 못했다
+        _not_picked(session, session["started_at"])
+    cam.question = None
+    store.end_session(session["id"])
+    live.refresh(table_id)
 
 
 def handle(table_id: str, event: EventIn, source: str) -> EventOut:
@@ -48,6 +87,12 @@ def handle(table_id: str, event: EventIn, source: str) -> EventOut:
         live.refresh(table_id)
         gap = None
     if event.kind == "cup_back":
+        cam = live.cameras[table_id]
+        if cam.question:  # 손님이 고른 잔을 지켜보기 시작했다
+            if not cam.question.again:
+                store.restart(session["id"], at)
+            cam.question = None
+            live.refresh(table_id)
         return EventOut(recorded=True)
     if gap and event.kind != "hand":  # 안 보인다고 이미 알렸다
         return EventOut(recorded=True, event_id=gap["id"], level=gap["level"])

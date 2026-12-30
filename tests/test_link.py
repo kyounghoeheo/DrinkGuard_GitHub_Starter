@@ -14,13 +14,18 @@ class Server:
 
     def __init__(self):
         self.on, self.session, self.received, self.asked, self.refuse = True, None, [], 0, ""
+        self.cups, self.picked = "", (0, 0)
 
     def __call__(self, path, body=None):
         if not self.on:
             raise ConnectionRefusedError("서버가 꺼져 있음")
-        if path == "state":
-            self.asked += 1
-            return {"watching": self.session is not None, "session": self.session}
+        if path.startswith("state"):
+            self.asked, self.cups = self.asked + 1, path
+            asked, picked = self.picked
+            return {"watching": self.session is not None, "session": self.session, "asked": asked, "picked": picked}
+        if path == "cups":
+            self.received.append(body)
+            return {"recorded": True}
         if body["kind"] == self.refuse:
             raise HTTPError("", 422, "형식이 틀림", None, io.BytesIO())
         self.received.append(body)
@@ -60,6 +65,15 @@ def test_휴대폰이_누른_것을_알게_된다(server, link):
     wait_for(lambda: link.session == 7)
     server.session = None
     wait_for(lambda: link.session is None)
+
+
+def test_컵의_수를_알리고_손님이_고른_컵을_알게_된다(server, link):
+    link.cups, server.session = 3, 1
+    wait_for(lambda: server.cups == "state?cups=3" and link.session)
+    link.send(1, {"asked": 5, "picture": "사진"}, "cups")
+    wait_for(lambda: server.received == [{"asked": 5, "picture": "사진"}])
+    server.picked = (5, 2)
+    wait_for(lambda: link.picked == (5, 2))
 
 
 def test_카메라가_준비되기_전에는_서버에_묻지_않는다(server):

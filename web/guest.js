@@ -15,6 +15,7 @@ let openId = null; // 크게 띄운 알림 번호. 없으면 목록을 보여 �
 let help = null; // 보고 있는 답변 { alert, type, question, result }
 let newer = null; // 답변을 읽는 동안 새로 온 알림
 const known = new Set(); // 이미 받은 알림 번호
+let mine = 0; // 고르는 사진에서 누른 컵의 번호. 아직 누르지 않았으면 0
 const sentences = new Map(); // 알림 번호 → NPU가 쓴 신고 문장(쓰는 중이면 null, 쓰지 못했으면 빈칸)
 let drank = ""; // 신고 문장에 넣을 말. 손님이 고르기 전에는 빈칸, 고르면 "yes"나 "no"
 
@@ -74,6 +75,8 @@ function receive(next) {
   const late = state ? state.now - next.now : 0;
   if (late > 0 && late < 10) return; // 먼저 보낸 소식이 나중에 도착했다
   const before = state?.status;
+  if (next.cups && !state?.cups) navigator.vibrate?.(200); // 누르고 바로 주머니에 넣었을 수 있다
+  if (state?.cups?.picked && next.cups && !next.cups.picked) toast("고른 잔이 보이지 않아요. 다시 골라 주세요.");
   state = next;
   clockGap = next.now - Date.now() / 1000;
 
@@ -147,6 +150,7 @@ function render() {
   const alert = state.alerts.find((a) => a.id === openId);
   paint(["watching", "ended"].includes(state.status) ? (help?.alert ?? alert)?.level : null);
   drawPhotos(alert);
+  if (!state.cups) loadCups(0); // 골랐거나 끝났으면 사진을 화면에도 남기지 않는다
   if (state.status === "idle") {
     $("photo-minutes").textContent = state.photo_minutes;
     $("leave").disabled = !state.camera;
@@ -161,6 +165,9 @@ function render() {
   } else if (alert) {
     drawAlert(alert);
     show("alert");
+  } else if (state.cups) {
+    drawPick(state.cups);
+    show("pick");
   } else {
     drawList();
     show("list");
@@ -179,6 +186,59 @@ function show(id) {
   for (const screen of document.querySelectorAll(".screen")) screen.hidden = screen.id !== id;
   scrollTo(0, 0);
   $(id).querySelector("h1").focus({ preventScroll: true });
+}
+
+let drawnCups = 0; // 지금 보여 주는 사진의 질문 번호
+function drawPick({ asked, again, boxes, picked }) {
+  if (asked !== drawnCups) loadCups(asked, boxes);
+  const buttons = [...$("cups").querySelectorAll("button")];
+  buttons.forEach((button, i) => button.setAttribute("aria-pressed", i + 1 === mine));
+  $("cups").classList.toggle("chosen", mine > 0);
+  $("cups").inert = picked > 0;
+
+  $("pick-why").textContent = again
+    ? "잔이 옮겨져서 지금은 지켜보지 못하고 있어요. 고르면 그 잔을 다시 지켜봐요."
+    : "컵이 여러 개 보여요. 고르면 그 잔만 지켜봐요.";
+  $("pick-missing").textContent = again
+    ? "컵만 보이게 나머지는 가렸어요. 내 잔이 없으면 자리로 돌아가 확인해 주세요."
+    : "컵만 보이게 나머지는 가렸어요. 내 잔이 없으면 카메라에 잘 보이게 옮겨 주세요. 사진은 저절로 바뀌어요.";
+  $("pick-missing").hidden = !buttons.length;
+  $("pick-loading").textContent = picked ? `${picked}번 잔에 카메라를 맞추고 있어요` : "사진을 불러오고 있어요";
+  $("pick-loading").hidden = buttons.length > 0 && !picked;
+  $("pick-how").hidden = !buttons.length || mine > 0;
+  $("pick-ok").textContent = `${mine}번 잔 지켜보기`;
+  $("pick-ok").hidden = !mine || picked > 0;
+  $("pick-return").textContent = again ? "돌아왔어요" : "그만두기";
+}
+
+function loadCups(asked, boxes) {
+  drawnCups = asked;
+  mine = 0;
+  $("cups").replaceChildren(); // 앞 사진의 번호를 누르는 일이 없게 먼저 치운다
+  if (!asked) return;
+  const image = make("img");
+  image.alt = "";
+  image.onerror = () => (drawnCups = 0); // 다음 소식이 올 때 다시 불러온다
+  image.onload = () => {
+    if (asked !== drawnCups) return;
+    $("cups").style.maxWidth = `${(50 * image.naturalWidth) / image.naturalHeight}vh`; // 세로로 긴 사진도 한 화면에 들어오게
+    $("cups").replaceChildren(image, ...boxes.map(cupButton));
+    render();
+  };
+  image.src = `${api}/cups/${asked}`;
+}
+
+function cupButton([left, top, right, bottom], i) {
+  const button = make("button");
+  button.append(make("b", i + 1));
+  button.setAttribute("aria-label", `${i + 1}번 잔`);
+  const place = { left: (left + right) / 2, top: (top + bottom) / 2, width: right - left, height: bottom - top };
+  for (const side in place) button.style[side] = `${place[side] * 100}%`;
+  button.onclick = () => {
+    mine = i + 1;
+    render();
+  };
+  return button;
 }
 
 function drawList() {
@@ -247,6 +307,7 @@ function drawAlert(alert) {
   $("alert-time").textContent = when(alert);
   $("others").textContent = `다른 알림 ${others}건 보기`;
   $("others").hidden = !others;
+  $("pick-again").hidden = !state.cups;
 
   $("mine").textContent = unseen ? "알림 닫기" : "제가 한 거예요";
   $("mine").hidden = alert.closed;
@@ -422,6 +483,8 @@ onTap("leave", leave);
 onTap("leave-again", leave);
 onTap("return", comeBack);
 onTap("alert-return", comeBack);
+onTap("pick-return", comeBack);
+onTap("pick-ok", async () => receive(await call("POST", `${api}/cups/${state.cups.asked}/${mine}`)));
 
 onTap("mine", async () => {
   const id = openId;
@@ -452,6 +515,7 @@ const openList = () => {
 };
 $("others").onclick = openList;
 $("to-list").onclick = openList;
+$("pick-again").onclick = openList; // 고르기를 기다리는 동안에는 목록 대신 고르는 화면이 뜬다
 
 async function ask(type, question) {
   const asked = { alert: help?.alert ?? state.alerts.find((alert) => alert.id === openId), type, question, result: null };

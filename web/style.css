@@ -253,6 +253,37 @@ button:disabled { opacity: .5; cursor: default; }
 }
 #helps .icon { width: 26px; height: 26px; color: var(--light); }
 
+/* 내 잔 고르기. 사진 위에 컵마다 번호가 달린 버튼을 얹는다 */
+#cups { position: relative; z-index: 1; width: 100%; margin: 0 auto; }
+#cups img { display: block; width: 100%; border-radius: 18px; }
+#cups button {
+  position: absolute;
+  min-width: 48px; /* 멀리 있어 작게 찍힌 컵도 손끝으로 누를 수 있게 */
+  min-height: 48px;
+  padding: 0;
+  border: 2px solid var(--light);
+  background: none;
+  transform: translate(-50%, -50%);
+}
+#cups b {
+  position: absolute;
+  top: -10px;
+  left: -10px;
+  width: 32px;
+  border-radius: 50%;
+  background: var(--light);
+  color: var(--on-light);
+  font-size: 18px;
+  font-weight: 800;
+  line-height: 32px;
+}
+#cups [aria-pressed="true"] { border-width: 5px; }
+#cups.chosen [aria-pressed="false"] { border-color: var(--line); background: rgba(7, 17, 13, .6); }
+#cups.chosen [aria-pressed="false"] b { background: var(--line); color: var(--text); }
+#pick .loading { font-size: 16px; }
+#pick-again { width: 100%; font-weight: 600; }
+#pick-again small { display: block; color: var(--muted); font-size: 14px; font-weight: 400; }
+
 /* 알림 사진 6장. 화면이 길어지므로 경고등을 줄이고, 사진을 보는 동안에도 도움 버튼은 아래에 붙어 있게 한다 */
 #photos { text-align: center; }
 #photos > * + * { margin-top: 6px; }
