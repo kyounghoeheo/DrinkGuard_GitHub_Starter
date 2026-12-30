@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>조작판</title>
+  <link rel="icon" href="/web/icon.svg">
+  <link rel="stylesheet" href="/web/style.css">
+  <script src="/web/dev.js" defer></script>
+</head>
+<body class="dev">
+  <aside>
+    <iframe src="/t/T1" title="손님 휴대폰 화면"></iframe>
+  </aside>
+  <main>
+    <h1>조작판</h1>
+    <p id="mode"></p>
+    <p class="small">
+      실제 휴대폰은 <a href="/table/T1" target="_blank">테이블 QR</a>을 찍거나 <span id="url"></span> 로 들어와요.
+      다른 손님의 휴대폰은 시크릿 창으로 흉내 낼 수 있어요.
+    </p>
+
+    <h2>카메라가 본 장면 보내기</h2>
+    <div class="scenes">
+      <button data-scene="pass">손이 지나감<small>L0, 알림 없음</small></button>
+      <button data-scene="cover">잔 입구를 가림<small>L1</small></button>
+      <button data-scene="put_in">넣거나 따름<small>L2</small></button>
+      <button data-scene="moved">잔이 옮겨짐<small>L1</small></button>
+      <button data-scene="missing">잔이 안 보임<small>UNKNOWN</small></button>
+      <button data-scene="back">잔이 다시 보임<small>관찰 불가 끝</small></button>
+    </div>
+    <p class="small" id="said" role="status">왼쪽 휴대폰에서 ‘자리 비움’을 누른 다음 눌러 보세요.</p>
+    <div class="row">
+      <button id="camera"></button>
+      <button id="end">감시 끝내기</button>
+      <span class="small">감시를 시작한 휴대폰이 없어졌을 때만 써요. 기록은 지워지지 않아요.</span>
+    </div>
+
+    <h2>감시 시작과 끝 <a href="/api/records/sessions.csv">CSV</a></h2>
+    <table id="sessions"></table>
+    <h2>컵 주변에서 생긴 일 <a href="/api/records/events.csv">CSV</a></h2>
+    <table id="events"></table>
+    <h2>도움 버튼과 질문 <a href="/api/records/chats.csv">CSV</a></h2>
+    <table id="chats"></table>
+    <h2>NPU 호출 <a href="/api/records/npu_calls.csv">CSV</a></h2>
+    <table id="npu_calls"></table>
+  </main>
+</body>
+</html>

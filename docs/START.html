@@ -49,50 +49,18 @@ aside{background:#e9f3ee;border-color:#cadfd4}
 <main>
 <header>
 <div class="brand"><svg width="30" height="33" viewBox="0 0 30 33" fill="none" aria-hidden="true"><path d="M3 8h24l-3 22H6L3 8ZM6 17c6-5 13 5 19 0M15 16 19 3h7" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.3"/></svg>DrinkGuard <small>GITHUB / 3인 팀</small></div>
-<h1>저장소 하나로 시작하기</h1>
+<h1>팀 저장소에서 작업하기</h1>
 <p>가천대 온디바이스 AI 고급과정 · Windows와 VS Code 기준</p>
 </header>
 <nav aria-label="역할 선택">
-<button type="button" aria-pressed="true" id="owner-btn" aria-controls="owner">저장소 만드는 사람</button>
+<button type="button" aria-pressed="true" id="owner-btn" aria-controls="owner">저장소 관리자</button>
 <button type="button" aria-pressed="false" id="member-btn" aria-controls="member">초대받은 팀원</button>
 </nav>
 <div id="owner">
 <section>
-<h2><span class="num">01</span>프로젝트 폴더만 열기</h2>
-<p>압축을 모두 풀고 VS Code에서 <b>파일 → 폴더 열기</b>를 누르세요. <code>README.md</code>와 <code>.github</code>가 바로 보이는 <b>drinkguard-ai</b> 폴더를 선택하세요. 이 안내 파일은 폴더 밖에 둡니다.</p>
-<p class="note">Git이 처음이라면 <a href="https://git-scm.com/downloads/win" target="_blank" rel="noopener noreferrer">Git for Windows</a> 설치 후 VS Code를 다시 여세요. 이 단계에는 Python이나 API 키가 필요 없습니다.</p>
-</section>
-<section>
-<h2><span class="num">02</span>첫 커밋 만들기</h2>
-<p>VS Code에서 <b>터미널 → 새 터미널</b>을 열고 폴더 이름이 <code>drinkguard-ai</code>인지 확인하세요. 처음 압축을 푼 폴더에서 아래 세 줄을 한 번만 실행하세요.</p>
-<div class="snip"><pre>git init -b main
-git add .
-git commit -m "chore: initialize DrinkGuard team workspace"</pre><button type="button" class="copy">복사</button></div>
-<p class="note">출력에 <code>main</code>과 <code>root-commit</code>이 보이면 다음 단계로 가세요. 아직 GitHub에 올라가지는 않았습니다.</p>
-<details><summary>Author identity unknown 오류가 보여요</summary>
-<p>아래 따옴표 안을 본인 이름과 GitHub에 등록한 이메일로 바꾼 뒤 실행하세요. GitHub에서 제공한 비공개 커밋 이메일을 써도 됩니다. 이 폴더에만 적용됩니다.</p>
-<div class="snip"><pre>git config user.name "내 이름"
-git config user.email "내 GitHub 이메일"
-git commit -m "chore: initialize DrinkGuard team workspace"</pre></div>
-</details>
-</section>
-<section>
-<h2><span class="num">03</span>VS Code에서 비공개로 게시하기</h2>
-<ol>
-<li><kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>P</kbd>를 눌러 <b>Publish to GitHub</b>를 실행하세요. 한글 UI에서는 <b>GitHub에 게시</b>를 검색해 보세요.</li>
-<li>로그인 요청이 뜨면 본인 GitHub 계정으로 인증하세요. 개인 계정 아래에 <code>drinkguard-ai</code>라는 이름을 권장합니다. 이름이 이미 있으면 다른 이름으로 바꾸세요.</li>
-<li><b>Private</b>를 선택하세요. 게시 후 GitHub에서 저장소 상단의 자물쇠, <code>main</code> 브랜치와 README를 확인하세요.</li>
-</ol>
-<details><summary>게시 명령이 없거나 빈 저장소를 이미 만들었어요</summary>
-<p>먼저 <code>git remote -v</code>를 실행하세요. 이미 주소가 보이면 중복으로 추가하지 마세요. 주소가 없고, GitHub에 아직 저장소가 없다면 <a href="https://github.com/new" target="_blank" rel="noopener noreferrer">새 저장소</a>를 Private으로 만드세요. README, .gitignore, License는 모두 추가하지 않습니다.</p>
-<p>빈 저장소의 HTTPS 주소를 복사하고 아래 예시 주소를 교체하세요. 파일이 있는 다른 저장소라면 중단하고 주소를 확인하세요.</p>
-<div class="snip"><pre>git remote add origin https://github.com/OWNER/drinkguard-ai.git
-git push -u origin main</pre></div>
-</details>
-</section>
-<section>
-<h2><span class="num">04</span>팀원 두 명 초대하기</h2>
-<p>저장소의 <b>Settings → Collaborators → Add people</b>에서 각 팀원의 GitHub 아이디를 검색하고 계정이 맞는지 확인한 뒤 한 명씩 초대하세요. 두 사람이 수락하면 주소를 공유하세요.</p>
+<h2><span class="num">01</span>팀 저장소와 초대 상태 확인하기</h2>
+<p>이미 만든 <b>kyounghoeheo/DrinkGuard_GitHub_Starter</b>를 사용합니다. 복제해 둔 폴더라면 <code>git remote -v</code>로 주소와 <code>git status</code>로 현재 작업을 확인하세요.</p>
+<p>초대가 필요한 경우 GitHub의 <b>Settings → Collaborators</b>에서 해당 팀원의 계정과 권한을 확인합니다. 처음 복제하는 경우 위의 ‘초대받은 팀원’을 눌러 방법을 확인하세요.</p>
 </section>
 </div>
 <div id="member" hidden>
@@ -107,10 +75,10 @@ git push -u origin main</pre></div>
 </section>
 </div>
 <aside>
-<h2>저장소 바로가기 만들기</h2>
-<p class="note">선택 사항입니다. 게시를 마친 뒤 GitHub 저장소의 기본 주소를 넣으면 해당 팀의 링크가 만들어집니다. 이 페이지는 입력값을 저장하지 않습니다.</p>
+<h2>팀 저장소 바로가기</h2>
+<p class="note">비공개 저장소이므로 초대를 수락한 계정으로 로그인하세요.</p>
 <label for="url">GitHub 저장소 주소</label>
-<input type="url" id="url" autocomplete="off" spellcheck="false" placeholder="https://github.com/OWNER/drinkguard-ai">
+<input type="url" id="url" autocomplete="off" spellcheck="false" value="https://github.com/kyounghoeheo/DrinkGuard_GitHub_Starter">
 <p id="feedback" class="note" role="status"></p>
 <div class="actions" id="links" hidden>
 <a id="open-repo" target="_blank" rel="noopener noreferrer">저장소</a>
@@ -120,24 +88,26 @@ git push -u origin main</pre></div>
 </div>
 </aside>
 <section>
-<h2><span class="num" id="number">05</span>각자 이슈 하나와 브랜치 하나 만들기</h2>
-<p>GitHub의 <b>Issues → New issue</b>에서 담당할 양식을 고르고 본인을 담당자로 지정해 한 건만 만드세요. 세 사람이 각자 선택하면 서로 다른 첫 작업 세 건이 생깁니다.</p>
-<label for="role">내가 진행할 첫 실험</label>
+<h2><span class="num" id="number">02</span>작업 브랜치 만들기</h2>
+<p>GitHub의 <b>Issues → New issue</b>에서 담당할 양식을 고르고 작업 번호를 적으세요. 여러 파트의 통신 형식을 바꿀 때는 연동 양식을 쓰세요.</p>
+<label for="role">내 작업 파트</label>
 <select id="role">
-<option value="0">01 · 영상 입력 — 카메라 시야 비교</option>
-<option value="1">02 · AI 판독 — 장면별 기준 정리</option>
-<option value="2">03 · 웹과 알림 — 화면 흐름 정리</option>
+<option value="0">01 · 구본준 · 비전과 NPU</option>
+<option value="1">02 · 허경회 · RAG 자료 추가</option>
+<option value="2">03 · 이준혁 · 서버, 통신과 웹</option>
 </select>
-<p>아래 명령은 방금 게시했거나 복제한 폴더에서 실행합니다.</p>
+<p>저장소 루트에서 <code>git status</code>를 먼저 확인하세요. 아래는 새 브랜치 예시입니다. 이미 만든 브랜치를 열 때는 <code>git switch 브랜치명</code>을 씁니다.</p>
 <div class="snip"><pre id="branch"></pre><button class="copy" type="button">복사</button></div>
 <p id="work"></p>
 <details><summary>파일을 수정한 다음 올리는 명령 보기</summary>
-<p>실제 작업에 맞게 커밋 문구를 수정하세요. 아래 명령은 선택한 역할의 README 한 개만 올립니다.</p>
+<p>아래는 예시입니다. 실제 변경한 파일만 지정하세요. 차이 화면은 q로 닫고, 시험이 실패하면 커밋 전에 수정하세요.</p>
+<div class="snip"><pre id="verify"></pre><button class="copy" type="button">복사</button></div>
+<p>변경 파일과 세 가지 검사 결과를 먼저 확인하세요. 검사에 통과하고 내용이 맞으면 아래 명령을 실행하세요.</p>
 <div class="snip"><pre id="push"></pre><button class="copy" type="button">복사</button></div>
 <p>GitHub의 <b>Compare &amp; pull request</b>에서 대상 브랜치가 <code>main</code>인지 확인하세요. PR의 <code>Closes #</code> 뒤에 실제 이슈 번호를 넣고 다른 팀원 한 명의 검토를 받으세요.</p>
 </details>
 </section>
-<footer>공식 안내 · <a href="https://code.visualstudio.com/docs/sourcecontrol/repos-remotes#_publish-to-github" target="_blank" rel="noopener noreferrer">VS Code 게시</a> · <a href="https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/repository-access-and-collaboration/inviting-collaborators-to-a-personal-repository" target="_blank" rel="noopener noreferrer">GitHub 초대</a></footer>
+<footer><a href="../CONTRIBUTING.md">브랜치와 복구 절차</a> · <a href="../README.md">실행 안내</a> · <a href="contracts.md">연결 규격</a></footer>
 </main>
 <script>
 const byId=id=>document.getElementById(id);
@@ -148,7 +118,6 @@ for(const key of ['owner','member']) byId(key+'-btn').onclick=()=>{
   byId('invite').hidden=!owner;
   byId('owner-btn').setAttribute('aria-pressed',String(owner));
   byId('member-btn').setAttribute('aria-pressed',String(!owner));
-  byId('number').textContent=owner?'05':'02';
 };
 byId('url').oninput=()=>{
   const value=byId('url').value.trim();
@@ -164,17 +133,19 @@ byId('url').oninput=()=>{
     for(const link of byId('links').querySelectorAll('a'))link.removeAttribute('href');
   }
 };
+byId('url').oninput();
 const roles=[
- ['exp/camera-angle','vision','컵 입구 시야 비교 결과 기록'],
- ['exp/scene-review','ai','장면별 판독 기준 정리'],
- ['design/alert-flow','web','자리 비움 화면 흐름 정리']
+ ['feat/vision-npu','vision-npu','vision/packet.py vision/tests/test_actions.py','feat(vision): 사진 묶음 처리 개선'],
+ ['feat/rag-docs','rag','rag/docs rag/data/questions_added.json','feat(rag): 근거 문서와 검증 질문 추가'],
+ ['feat/server-web','server-web','server/guest.py web/guest.js tests/test_guest.py','feat(web): 알림 표시 개선']
 ];
 function showRole(){
-  const [branch,folder,msg]=roles[Number(byId('role').value)];
-  const file=folder+'/README.md';
+  const [branch,part,files,msg]=roles[Number(byId('role').value)];
+  const list='tasks/tasks-prd-'+part+'.md';
   byId('branch').textContent='git switch main\ngit pull --ff-only origin main\ngit switch -c '+branch;
-  byId('work').textContent='이제 '+file+' 파일의 안내를 읽고 실험 결과를 표에 적으세요.';
-  byId('push').textContent='git status --short\ngit add -- '+file+'\ngit commit -m "docs: '+msg+'"\ngit push -u origin HEAD';
+  byId('work').textContent='작업 범위와 확인 방법을 '+list+'에서 확인하세요.';
+  byId('verify').textContent='git status --short\ngit add -- '+files+' '+list+'\ngit diff --cached\nuv run --locked python tools/check_repo.py\nuv run --locked python -m vision.handoff.check\nuv run --locked python -m pytest -q -rs';
+  byId('push').textContent='git commit -m "'+msg+'"\nif ($LASTEXITCODE -eq 0) { git push -u origin HEAD }';
 }
 byId('role').onchange=showRole;
 showRole();

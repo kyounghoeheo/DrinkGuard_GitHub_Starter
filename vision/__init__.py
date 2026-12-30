@@ -1,0 +1,1 @@
+"""DrinkGuard local vision demo."""

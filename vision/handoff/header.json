@@ -1,0 +1,64 @@
+{
+  "schema": "drinkguard.vision.v4",
+  "session_id": "mock-session",
+  "event_id": "mock-03",
+  "source": "SIMULATED",
+  "t_s": 0.5,
+  "actions": [
+    "DROP"
+  ],
+  "triggers": [
+    "HAND"
+  ],
+  "view": "partial",
+  "offset_ms": [
+    -400,
+    -200,
+    0,
+    200,
+    400,
+    600
+  ],
+  "frame_count": 6,
+  "encoding": "image/jpeg",
+  "status": "READY",
+  "quality": {
+    "width": 384,
+    "height": 345,
+    "focus": [
+      300.4,
+      300.4,
+      300.4,
+      300.4,
+      300.4,
+      300.4
+    ],
+    "delta": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "white_pct": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "dark_pct": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "near_duplicates": 5,
+    "flags": [
+      "SIMILAR"
+    ]
+  }
+}

@@ -1,0 +1,156 @@
+[
+  {
+    "id": "mock-01",
+    "cue": "COVER",
+    "samples": 14,
+    "header": {
+      "status": "READY",
+      "actions": [
+        "COVER"
+      ],
+      "triggers": [
+        "HAND"
+      ],
+      "view": "partial",
+      "frame_count": 6
+    },
+    "mock_phone": {
+      "session_id": "mock-session",
+      "event_id": "mock-01",
+      "level": "L1",
+      "message": "손이 잔 입구를 가려 일부가 보이지 않았어요."
+    }
+  },
+  {
+    "id": "mock-02",
+    "cue": "TIP",
+    "samples": 14,
+    "header": {
+      "status": "READY",
+      "actions": [
+        "TIP"
+      ],
+      "triggers": [
+        "HAND"
+      ],
+      "view": "partial",
+      "frame_count": 6
+    },
+    "mock_phone": {
+      "session_id": "mock-session",
+      "event_id": "mock-02",
+      "level": "L1",
+      "message": "손끝이 입구와 겹쳐 보여요. 접촉 여부는 확인하기 어려워요."
+    }
+  },
+  {
+    "id": "mock-03",
+    "cue": "DROP",
+    "samples": 14,
+    "header": {
+      "status": "READY",
+      "actions": [
+        "DROP"
+      ],
+      "triggers": [
+        "HAND"
+      ],
+      "view": "partial",
+      "frame_count": 6
+    },
+    "mock_phone": {
+      "session_id": "mock-session",
+      "event_id": "mock-03",
+      "level": "L1",
+      "message": "손가락이 입구 근처에서 벌어졌어요. 무엇이 떨어졌는지는 확인하기 어려워요."
+    }
+  },
+  {
+    "id": "mock-04",
+    "cue": "POUR",
+    "samples": 14,
+    "header": {
+      "status": "READY",
+      "actions": [
+        "POUR"
+      ],
+      "triggers": [
+        "OBJECT"
+      ],
+      "view": "clear",
+      "frame_count": 6
+    },
+    "mock_phone": {
+      "session_id": "mock-session",
+      "event_id": "mock-04",
+      "level": "L2",
+      "message": "다른 용기가 잔 위에서 기울어지는 모습이 보여요. 내용물은 확인할 수 없어요."
+    }
+  },
+  {
+    "id": "mock-05",
+    "cue": "MOVE",
+    "samples": 14,
+    "header": {
+      "status": "READY",
+      "actions": [
+        "MOVE"
+      ],
+      "triggers": [
+        "MOVE"
+      ],
+      "view": "lost",
+      "frame_count": 6
+    },
+    "mock_phone": {
+      "session_id": "mock-session",
+      "event_id": "mock-05",
+      "level": "UNKNOWN",
+      "message": "컵 위치가 달라져 확인이 필요해요."
+    }
+  },
+  {
+    "id": "mock-06",
+    "cue": "BLIND",
+    "samples": 14,
+    "header": {
+      "status": "READY",
+      "actions": [
+        "BLIND"
+      ],
+      "triggers": [
+        "BLIND"
+      ],
+      "view": "lost",
+      "frame_count": 6
+    },
+    "mock_phone": {
+      "session_id": "mock-session",
+      "event_id": "mock-06",
+      "level": "UNKNOWN",
+      "message": "컵이 보이지 않아 관찰을 이어갈 수 없어요."
+    }
+  },
+  {
+    "id": "mock-07",
+    "cue": "TIP",
+    "samples": 7,
+    "header": {
+      "status": "INCOMPLETE",
+      "actions": [
+        "TIP"
+      ],
+      "triggers": [
+        "HAND"
+      ],
+      "view": "partial",
+      "frame_count": 3
+    },
+    "mock_phone": {
+      "session_id": "mock-session",
+      "event_id": "mock-07",
+      "level": "UNKNOWN",
+      "message": "장면이 충분히 모이지 않아 확인할 수 없어요."
+    }
+  }
+]
