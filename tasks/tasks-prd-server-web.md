@@ -62,7 +62,7 @@ PRD: [prd-server-web.md](prd-server-web.md)
   - [x] 1.1 `uv sync`를 하고 `uv run pytest`가 통과하는지 본다 (12월 28일. 윈도우에서 114개 통과, 창을 띄우는 시험 1개는 건너뜀)
   - [x] 1.2 `uv run run.py`로 서버를 켜서 조작판에서 알림을 한 번 보내 본다
   - [x] 1.3 `uv run -m vision.setup_models`, `uv run -m vision.app`으로 비전을 켜서 내 컵과 손이 잡히는지 본다
-  - [ ] 1.4 기존 팀 저장소의 작업 브랜치에서 변경 파일을 점검한다. `.env`, `data/`, `models/`가 빠졌는지 확인하고 PR을 연다
+  - [x] 1.4 `chore/repo-structure`에서 `.env`, `/data/`, `/models/`가 빠졌는지 확인하고 [PR #1](https://github.com/kyounghoeheo/DrinkGuard_GitHub_Starter/pull/1)을 열었다. [자동 검사 결과](../docs/기능테스트_기록.md#12월-30일-저장소-통합-시험)
   - 확인 방법: 비전 창에서 컵에 네모가, 입구에 타원이 그려진다. PR에서 변경한 파일과 자동 검사 결과를 확인한다.
 
 - [ ] 2.0 비전 신호를 서버 형식으로 바꾸기 (요구사항 4~6, 13)
