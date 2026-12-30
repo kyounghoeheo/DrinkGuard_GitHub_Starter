@@ -1,0 +1,17 @@
+﻿phase,key,v3,v4,diff,pct_change
+ALL,avg_fps,7.22,17.39,10.17,140.86
+ALL,avg_delay_ms,59.4,87.9,28.5,47.98
+ALL,mean_camera_fps,7.58,29.52,21.94,289.45
+ALL,mean_yolo_ms,27.4,37.77,10.37,37.85
+ALL,mean_hands_ms,21.08,23.13,2.05,9.72
+ALL,mean_ui_ms,9.64,13.26,3.62,37.55
+PREVIEW,camera_fps,7.55,29.47,21.92,290.33
+PREVIEW,processed_fps,7.14,16.5,9.36,131.09
+PREVIEW,yolo_ms,27.13,37.75,10.62,39.14
+PREVIEW,hands_ms,20.31,22.37,2.06,10.14
+PREVIEW,ui_ms,8.98,12.81,3.83,42.65
+AWAY,camera_fps,7.8,29.86,22.06,282.82
+AWAY,processed_fps,7.76,26.27,18.51,238.53
+AWAY,yolo_ms,30.88,38.52,7.64,24.74
+AWAY,hands_ms,25.74,27.87,2.13,8.28
+AWAY,ui_ms,13.63,16.08,2.45,17.98

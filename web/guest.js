@@ -1,0 +1,406 @@
+// 손님 휴대폰 화면. 서버가 보낸 상태(server/models.py의 GuestState) 하나만 보고 그린다.
+
+const table = location.pathname.split("/").pop();
+const api = `/api/tables/${table}`;
+const $ = (id) => document.getElementById(id);
+
+const LEVEL_ORDER = ["UNKNOWN", "L1", "L2"];
+const TONES = { L2: "red", L1: "amber", UNKNOWN: "unseen" }; // 화면 전체의 색. style.css의 data-tone
+// 질문에 이런 말이 있으면 답변을 기다리지 않고 119 안내부터 보여 준다.
+const SYMPTOMS = /어지|졸[리려음]|토[할했하]|구토|메스[껍꺼]|의식|정신|숨[이을]|쓰러|몸이|힘이|마셨|마신/;
+
+let state = null; // 서버가 보낸 최신 상태
+let clockGap = 0; // 서버 시계와 휴대폰 시계의 차이(초)
+let openId = null; // 크게 띄운 알림 번호. 없으면 목록을 보여 준다
+let help = null; // 보고 있는 답변 { alert, type, question, result }
+let newer = null; // 답변을 읽는 동안 새로 온 알림
+const known = new Set(); // 이미 받은 알림 번호
+
+// ── 서버와 주고받기 ───────────────────────────────
+
+async function call(method, path, body, waitMs = 5000) {
+  const stop = new AbortController();
+  const timer = setTimeout(() => stop.abort(), waitMs);
+  try {
+    const response = await fetch(path, {
+      method,
+      signal: stop.signal,
+      headers: { "Content-Type": "application/json" },
+      body: body && JSON.stringify(body),
+    });
+    if (response.status === 204) return null;
+    const answer = await response.json();
+    if (!response.ok) throw new Error(typeof answer.detail === "string" ? answer.detail : "요청을 처리하지 못했어요.");
+    return answer;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+// 서버를 다시 켜면 인터넷 주소가 바뀌어서, 기다려도 이어지지 않고 QR을 다시 찍어야 할 때가 있다.
+const OFFLINE = "연결이 끊겼어요. 계속 이러면 QR을 다시 찍어 주세요.";
+// 서버가 이유를 말해 준 오류는 그대로, 연결 문제는 같은 말로 보여 준다.
+const reason = (error, whenOffline) => (error.name === "Error" ? error.message : whenOffline);
+
+let stream = null;
+let streaming = false; // SSE로 소식이 오고 있으면 true
+let heardAt = Date.now();
+
+function connect() {
+  stream?.close();
+  streaming = false;
+  stream = new EventSource(`${api}/stream`);
+  stream.onmessage = (event) => {
+    streaming = true;
+    receive(JSON.parse(event.data));
+  };
+}
+
+// 알림은 SSE로 바로 온다. 그래도 3초마다 한 번 더 확인하고, SSE가 오지 않는 인터넷 주소(tunnel.py)에서는 1초마다 물어본다.
+async function poll() {
+  try {
+    receive(await call("GET", `${api}/me`));
+  } catch (error) {
+    $("offline").textContent = reason(error, OFFLINE);
+  }
+  if (stream?.readyState === EventSource.CLOSED) connect();
+  setTimeout(poll, streaming ? 3000 : 1000);
+}
+
+function receive(next) {
+  heardAt = Date.now();
+  const late = state ? state.now - next.now : 0;
+  if (late > 0 && late < 10) return; // 먼저 보낸 소식이 나중에 도착했다
+  const before = state?.status;
+  state = next;
+  clockGap = next.now - Date.now() / 1000;
+
+  const fresh = next.alerts.filter((alert) => !known.has(alert.id) && !alert.closed);
+  next.alerts.forEach((alert) => known.add(alert.id));
+
+  if (before === "watching" && next.status === "ended") openId = null;
+  if (next.status === "watching" && fresh.length) {
+    if (help) newer = fresh.at(-1);
+    else openId = mostUrgent();
+  }
+  if (fresh.some((alert) => !alert.seen)) navigator.vibrate?.([300, 150, 300]);
+  if (!document.hidden) {
+    for (const alert of next.alerts) {
+      if (!alert.seen) call("POST", `/api/alerts/${alert.id}/seen`).catch(() => {});
+    }
+  }
+  render();
+}
+
+function mostUrgent() {
+  const open = state.alerts.filter((alert) => !alert.closed);
+  open.sort((a, b) => LEVEL_ORDER.indexOf(b.level) - LEVEL_ORDER.indexOf(a.level) || b.at - a.at);
+  return open[0]?.id ?? null;
+}
+
+// ── 시각과 시간 ───────────────────────────────────
+
+const now = () => Date.now() / 1000 + clockGap;
+
+// "오후 9:14". 줄이 바뀔 때 "오후"만 남지 않게 붙여 둔다
+const clock = (seconds) =>
+  new Date(seconds * 1000).toLocaleTimeString("ko-KR", { hour: "numeric", minute: "2-digit" }).replace(" ", "\u00a0");
+
+function duration(seconds, withSeconds = true) {
+  const s = Math.max(0, Math.floor(seconds));
+  const [hours, minutes] = [Math.floor(s / 3600), Math.floor(s / 60) % 60];
+  if (hours) return `${hours}시간 ${minutes}분`;
+  if (minutes) return withSeconds ? `${minutes}분 ${s % 60}초` : `${minutes}분`;
+  return `${s}초`;
+}
+
+function when(alert) {
+  if (alert.level !== "UNKNOWN") return clock(alert.at);
+  return alert.until ? `${clock(alert.at)}부터 ${duration(alert.until - alert.at)} 동안` : `${clock(alert.at)}부터 지금까지`;
+}
+
+function unseenSeconds() {
+  let total = 0;
+  let countedTo = 0; // 겹치는 시간을 두 번 세지 않는다
+  for (const gap of state.alerts.filter((alert) => alert.level === "UNKNOWN").sort((a, b) => a.at - b.at)) {
+    const from = Math.max(gap.at, countedTo);
+    const to = gap.until ?? now();
+    total += Math.max(0, to - from);
+    countedTo = Math.max(countedTo, to);
+  }
+  return total;
+}
+
+// ── 그리기 ────────────────────────────────────────
+
+function render() {
+  const alert = state.alerts.find((a) => a.id === openId);
+  paint(["watching", "ended"].includes(state.status) ? (help?.alert ?? alert)?.level : null);
+  if (state.status === "idle") {
+    $("leave").disabled = !state.camera;
+    $("no-camera").hidden = state.camera;
+    show("start");
+  } else if (state.status === "busy") {
+    show("busy");
+  } else if (help) {
+    $("newer").textContent = newer ? `새 알림: ${newer.title}` : "";
+    show("answer");
+  } else if (alert) {
+    drawAlert(alert);
+    show("alert");
+  } else {
+    drawList();
+    show("list");
+  }
+  $("newer").hidden = !(help && newer);
+}
+
+function paint(level) {
+  document.body.dataset.tone = TONES[level] ?? "calm";
+  // 브라우저의 주소창도 같은 색으로 맞춘다
+  document.querySelector("meta[name=theme-color]").content = getComputedStyle(document.body).getPropertyValue("--bg").trim();
+}
+
+function show(id) {
+  if (!$(id).hidden) return;
+  for (const screen of document.querySelectorAll(".screen")) screen.hidden = screen.id !== id;
+  scrollTo(0, 0);
+  $(id).querySelector("h1").focus({ preventScroll: true });
+}
+
+function drawList() {
+  const watching = state.status === "watching";
+  const warnings = state.alerts.filter((alert) => alert.level !== "UNKNOWN");
+  const lost = state.alerts.some((alert) => alert.level === "UNKNOWN" && !alert.until);
+
+  $("list").dataset.light = !watching ? "off" : lost ? "lost" : "on";
+  $("list-title").textContent = !watching ? "감시를 마쳤어요" : lost ? "지금은 잔이 보이지 않아요" : "잔을 보고 있어요";
+  $("list-period").textContent = `${clock(state.started_at)}부터${watching ? "" : ` ${clock(state.ended_at)}까지`}`;
+  $("list-advice").hidden = !warnings.some((alert) => !alert.closed);
+  $("list-found").textContent =
+    [warnings.length && `알림 ${warnings.length}건`, state.passes && `손이 지나감 ${state.passes}번`]
+      .filter(Boolean)
+      .join("\n") || "없음";
+  $("return").hidden = !watching;
+  $("leave-again").hidden = watching;
+  drawTimes();
+  drawRows();
+}
+
+function drawTimes() {
+  const until = state.ended_at ?? now();
+  // "3분 14초"에서 숫자만 크게 보이도록 나눈다
+  const parts = duration(until - state.started_at).match(/\d+|\D+/g);
+  $("list-clock").replaceChildren(...parts.map((part) => make(/\d/.test(part) ? "b" : "span", part)));
+  const unseen = unseenSeconds();
+  $("list-gap").textContent = unseen >= 1 ? duration(unseen) : "없음";
+}
+
+let drawnRows = "";
+function drawRows() {
+  // 누르는 도중에 버튼이 새로 만들어지면 눌리지 않으므로, 바뀐 때만 다시 그린다.
+  const key = JSON.stringify(state.alerts.map((alert) => [alert.id, alert.closed]));
+  if (key === drawnRows) return;
+  drawnRows = key;
+  const rows = [...state.alerts].reverse().map((alert) => {
+    const row = make("button");
+    row.append(make("span", clock(alert.at), "time"), make("span", alert.title), make("span", alert.closed ? "닫음" : "", "closed"));
+    row.onclick = () => {
+      openId = alert.id;
+      render();
+    };
+    const item = make("li");
+    item.dataset.level = alert.level;
+    item.dataset.closed = alert.closed;
+    item.append(row);
+    return item;
+  });
+  $("list-alerts").replaceChildren(...rows);
+}
+
+function drawAlert(alert) {
+  const unseen = alert.level === "UNKNOWN";
+  const watching = state.status === "watching";
+  const others = state.alerts.filter((a) => a.id !== alert.id && !a.closed).length;
+
+  $("alert-siren").toggleAttribute("hidden", unseen);
+  $("alert-hidden").toggleAttribute("hidden", !unseen);
+  $("alert-label").textContent = alert.label;
+  $("alert-title").textContent = alert.title;
+  $("alert-advice").textContent = alert.advice;
+  $("alert-time").textContent = unseen
+    ? when(alert)
+    : `${when(alert)} · 자리 비운 지 ${duration(alert.at - state.started_at, false)}`;
+  $("others").textContent = `다른 알림 ${others}건 보기`;
+  $("others").hidden = !others;
+
+  $("mine").textContent = unseen ? "알림 닫기" : "제가 한 거예요";
+  $("mine").hidden = alert.closed;
+  $("alert-return").hidden = !watching || alert.closed;
+  $("to-list").hidden = watching && !alert.closed;
+}
+
+function drawAnswer() {
+  const { alert, type, question, result } = help;
+  const urgent = type === "drank" || SYMPTOMS.test(question);
+  $("answer-about").textContent = `${alert.title} · ${clock(alert.at)}`;
+  $("answer-title").textContent = question;
+  $("emergency").hidden = !urgent;
+  document.querySelector(".calls").classList.toggle("urgent", urgent);
+
+  const answered = result?.status === "answered";
+  $("answer-loading").hidden = Boolean(result);
+  $("answer-card").hidden = !result;
+  $("retry").hidden = result?.status !== "failed";
+  $("answer-fake").hidden = !(answered && result.fake);
+  $("answer-sources").hidden = $("answer-quotes").hidden = !answered;
+  $("answer-quotes").open = false;
+  if (!result) return;
+
+  $("answer-text").textContent = {
+    answered: result.text,
+    not_found: "문서에서 확인할 수 없어요. 급하면 112나 119에 바로 연락하세요.",
+    failed: "지금은 답변을 가져오지 못했어요. 급하면 112나 119에 바로 연락하세요.",
+  }[result.status];
+  const sources = result.sources ?? [];
+  $("answer-steps").replaceChildren(...(result.steps ?? []).map((step) => make("li", step)));
+  // 한 문서에서 문단을 여러 개 찾아도 출처는 한 줄로 보여 준다
+  const documents = new Map(sources.map((source) => [source.doc_id, source]));
+  $("answer-sources").replaceChildren(...[...documents.values()].map(sourceLine));
+  $("quotes").replaceChildren(...sources.map(quoteLine));
+}
+
+function sourceLine(source) {
+  const link = make("a");
+  link.href = source.url;
+  link.target = "_blank";
+  link.rel = "noreferrer";
+  const name = make("span");
+  name.append(make("b", `출처: ${source.org}`), `${source.title} ${source.page}`.trim());
+  link.append(name, icon("i-open"));
+  return link;
+}
+
+function quoteLine(source) {
+  const quote = make("blockquote", source.quote);
+  quote.append(make("small", source.org));
+  return quote;
+}
+
+function icon(id) {
+  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  svg.setAttribute("class", "icon");
+  svg.setAttribute("aria-hidden", "true");
+  svg.appendChild(document.createElementNS(svg.namespaceURI, "use")).setAttribute("href", `#${id}`);
+  return svg;
+}
+
+function make(tag, text = "", className = "") {
+  const element = document.createElement(tag);
+  element.textContent = text; // 글자로만 넣는다. 답변에 태그가 섞여 있어도 실행되지 않는다
+  element.className = className;
+  return element;
+}
+
+let toastTimer;
+function toast(text) {
+  $("toast").textContent = text;
+  $("toast").hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => ($("toast").hidden = true), 4000);
+}
+
+// ── 누르기 ────────────────────────────────────────
+
+function onTap(id, action) {
+  $(id).onclick = async () => {
+    $(id).disabled = true;
+    try {
+      await action();
+    } catch (error) {
+      toast(reason(error, "연결이 끊겼어요. 잠시 뒤 다시 눌러 주세요."));
+    } finally {
+      $(id).disabled = false;
+    }
+  };
+}
+
+const leave = async () => receive(await call("POST", `${api}/guard`));
+const comeBack = async () => receive(await call("DELETE", `${api}/guard`));
+onTap("leave", leave);
+onTap("leave-again", leave);
+onTap("return", comeBack);
+onTap("alert-return", comeBack);
+
+onTap("mine", async () => {
+  const id = openId;
+  await call("POST", `/api/alerts/${id}/close`);
+  state.alerts.find((alert) => alert.id === id).closed = true;
+  openId = state.status === "watching" ? mostUrgent() : null;
+  render();
+});
+
+const openList = () => {
+  openId = null;
+  render();
+};
+$("others").onclick = openList;
+$("to-list").onclick = openList;
+
+async function ask(type, question) {
+  const asked = { alert: help?.alert ?? state.alerts.find((alert) => alert.id === openId), type, question, result: null };
+  help = asked;
+  drawAnswer();
+  render();
+  try {
+    asked.result = await call("POST", "/api/chat", { alert_id: asked.alert.id, help_type: type, question }, 30000);
+  } catch {
+    asked.result = { status: "failed" };
+  }
+  if (help === asked) drawAnswer();
+}
+
+for (const button of document.querySelectorAll("[data-help]")) {
+  button.onclick = () => ask(button.dataset.help, button.innerText.trim().replace(/\s+/g, " "));
+}
+$("ask").onsubmit = (event) => {
+  event.preventDefault();
+  const question = $("question").value.trim();
+  if (!question) return;
+  $("question").value = "";
+  $("question").blur(); // 키보드를 내린다
+  ask("free", question);
+};
+$("retry").onclick = () => ask(help.type, help.question);
+
+function leaveAnswer(nextId) {
+  openId = nextId;
+  help = newer = null;
+  render();
+}
+$("home").onclick = () => leaveAnswer(newer ? mostUrgent() : openId);
+$("newer").onclick = () => leaveAnswer(newer.id);
+
+for (const button of document.querySelectorAll("[data-call]")) {
+  button.onclick = () => {
+    const number = button.dataset.call;
+    if (state.real_calls) location.href = `tel:${number}`;
+    else toast(`시연 모드라 ${number}에 전화를 걸지 않았어요.`);
+  };
+}
+
+// ── 시작 ──────────────────────────────────────────
+
+function wake() {
+  heardAt = Date.now(); // 답이 오기도 전에 ‘연결이 끊겼어요’가 뜨지 않게
+  connect();
+}
+addEventListener("pageshow", wake);
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden) wake(); // 잠갔다 열면 놓친 알림을 바로 불러온다
+});
+setInterval(() => {
+  $("offline").hidden = Date.now() - heardAt < 8000;
+  if (state && !$("list").hidden) drawTimes();
+}, 1000);
+poll();

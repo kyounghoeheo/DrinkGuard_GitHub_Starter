@@ -13,6 +13,7 @@ credentials*.json
 
 # Original recordings, crops, local stores and inference artifacts
 data/
+!rag/data/
 recordings/
 captures/
 private/
@@ -31,6 +32,11 @@ outputs/
 *.jpeg
 *.png
 *.webp
+!web/glass*.webp
+!web/light-*.webp
+!web/ring*.webp
+!docs/손님화면.png
+!docs/조작판.png
 *.heic
 *.tiff
 *.bmp
@@ -75,3 +81,13 @@ coverage/
 .DS_Store
 Thumbs.db
 desktop.ini
+
+# 팀원별 모델, 실행 결과와 키 파일
+.venv*/
+id_rsa
+id_ed25519
+*api_key*
+*DONOTCOMMIT*
+/rag/.index/
+/logs/
+/DrinkGuard_*

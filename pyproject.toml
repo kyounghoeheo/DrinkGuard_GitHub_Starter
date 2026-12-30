@@ -1,0 +1,45 @@
+[project]
+name = "spiking-guard"
+version = "0.1.0"
+requires-python = ">=3.12"
+dependencies = [
+    "chromadb>=1.5.9",
+    "fastapi[standard]>=0.168.4",
+    "grandalf>=0.8",
+    "httpx>=0.28",
+    "ipykernel>=7.4.0",
+    "langchain>=1.7.1",
+    "langchain-chroma>=1.2.0",
+    "langchain-openai>=1.8.11",
+    "langchain-text-splitters>=1.2.0",
+    "langgraph>=1.3.5",
+    "pymupdf>=2.3",
+    "python-dotenv>=1.2.4",
+    "requests>=2.32,<3",
+    "segno>=1.6.6",
+    "uvicorn[standard]>=0.58.0",
+]
+
+[dependency-groups]
+dev = [
+    "httpx2>=2.18.1",
+    "pytest>=9.2.0",
+]
+# 비전(A 파트)이 쓰는 패키지. 팀원이 시험한 vision/requirements.txt와 같은 버전이다.
+vision = [
+    "mediapipe==0.10.35",
+    "numpy==2.5.5",
+    "opencv-contrib-python==5.1.0.95",
+    "opencv-python==5.1.0.95",
+    "pillow==13.0.0",
+    "torch==2.16.0",
+    "torchvision==0.29.2",
+    "ultralytics==8.4.254",
+]
+
+[tool.uv]
+default-groups = ["dev", "vision"]  # uv sync 한 번으로 서버와 비전이 모두 설치된다
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests", "vision/tests", "rag/tests"]

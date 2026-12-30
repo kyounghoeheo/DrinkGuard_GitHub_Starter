@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="format-detection" content="telephone=no">
+  <meta name="theme-color" content="#07110d">
+  <title>자리 비움</title>
+  <link rel="icon" href="/web/icon.svg">
+  <link rel="preload" href="/web/wanted-sans.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/web/style.css">
+  <script src="/web/guest.js" defer></script>
+</head>
+<body class="phone" data-tone="calm">
+  <!-- 아이콘 모음(Phosphor Icons, MIT). 아래에서 <use href="#이름">으로 꺼내 쓴다. -->
+  <svg hidden>
+    <symbol id="i-no-camera" viewBox="0 0 256 256"><path d="M249.45,69.31a12,12,0,0,0-12.51,1L212,88.43V72a20,20,0,0,0-20-20H123.88a12,12,0,0,0,0,24H188v68a12,12,0,0,0,4.46,9.33c.15.13.31.25.48.38l44,32A12,12,0,0,0,256,176V80A12,12,0,0,0,249.45,69.31ZM232,152.43l-20-14.54V118.11l20-14.54ZM56.88,31.93A12,12,0,1,0,39.12,48.07L42.69,52H32A20,20,0,0,0,12,72V184a20,20,0,0,0,20,20H180.87l18.25,20.07a12,12,0,0,0,17.76-16.14ZM36,180V76H64.51l94.55,104Z"/></symbol>
+    <symbol id="i-phone" viewBox="0 0 256 256"><path d="M176,12H80A28,28,0,0,0,52,40V216a28,28,0,0,0,28,28h96a28,28,0,0,0,28-28V40A28,28,0,0,0,176,12ZM76,76H180V180H76Zm4-40h96a4,4,0,0,1,4,4V52H76V40A4,4,0,0,1,80,36Zm96,184H80a4,4,0,0,1-4-4V204H180v12A4,4,0,0,1,176,220Z"/></symbol>
+    <symbol id="i-note" viewBox="0 0 256 256"><path d="M128,20A108,108,0,1,0,236,128,108.12,108.12,0,0,0,128,20Zm0,192a84,84,0,1,1,84-84A84.09,84.09,0,0,1,128,212Zm-12-80V80a12,12,0,0,1,24,0v52a12,12,0,0,1-24,0Zm28,40a16,16,0,1,1-16-16A16,16,0,0,1,144,172Z"/></symbol>
+    <symbol id="i-stop" viewBox="0 0 256 256"><path d="M216,104v48a88,88,0,0,1-176,0V64a16,16,0,0,1,32,0v56a8,8,0,0,0,16,0V32a16,16,0,0,1,32,0v80a8,8,0,0,0,16,0V48a16,16,0,0,1,32,0v80.67A48.08,48.08,0,0,0,128,176a8,8,0,0,0,16,0,32,32,0,0,1,32-32,8,8,0,0,0,8-8V104a16,16,0,0,1,32,0Z"/></symbol>
+    <symbol id="i-report" viewBox="0 0 256 256"><path d="M144.27,45.93a8,8,0,0,1,9.8-5.66,86.22,86.22,0,0,1,61.66,61.66,8,8,0,0,1-5.66,9.8A8.23,8.23,0,0,1,208,112a8,8,0,0,1-7.73-5.93,70.35,70.35,0,0,0-50.33-50.34A8,8,0,0,1,144.27,45.93Zm-2.33,41.8c13.79,3.68,22.65,12.55,26.33,26.34A8,8,0,0,0,176,120a8.23,8.23,0,0,0,2.07-.27,8,8,0,0,0,5.66-9.8c-5.12-19.16-18.5-32.54-37.66-37.66a8,8,0,1,0-4.13,15.46Zm72.43,78.73-47.11-21.11-.13-.06a16,16,0,0,0-15.17,1.4,8.12,8.12,0,0,0-.75.56L126.87,168c-15.42-7.49-31.34-23.29-38.83-38.51l20.78-24.71c.2-.25.39-.5.57-.77a16,16,0,0,0,1.32-15.06l0-.12L89.54,41.64a16,16,0,0,0-16.62-9.52A56.26,56.26,0,0,0,24,88c0,79.4,64.6,144,144,144a56.26,56.26,0,0,0,55.88-48.92A16,16,0,0,0,214.37,166.46Z"/></symbol>
+    <symbol id="i-nearby" viewBox="0 0 256 256"><path d="M256,120a8,8,0,0,1-8,8H8a8,8,0,0,1,0-16H35.92l47.5-65.41a16,16,0,0,1,25.31-.72l12.85,14.9.2.23a7.95,7.95,0,0,0,12.44,0l.2-.23,12.85-14.9a16,16,0,0,1,25.31.72L220.08,112H248A8,8,0,0,1,256,120Zm-76,24a36,36,0,0,0-35.77,32H111.77a36,36,0,1,0-1.83,16h36.12A36,36,0,1,0,180,144Z"/></symbol>
+    <symbol id="i-check" viewBox="0 0 256 256"><path d="M216.43,39.6a53.27,53.27,0,0,0-75.33,0L39.6,141.09a53.26,53.26,0,0,0,75.32,75.31L216.43,114.91A53.32,53.32,0,0,0,216.43,39.6Zm-11.32,64-50.75,50.74-52.69-52.68,50.75-50.75a37.26,37.26,0,0,1,52.69,52.69ZM189.68,82.34a8,8,0,0,1,0,11.32l-24,24a8,8,0,1,1-11.31-11.32l24-24A8,8,0,0,1,189.68,82.34Z"/></symbol>
+    <symbol id="i-drank" viewBox="0 0 256 256"><path d="M206,26.69A8,8,0,0,0,200,24H56a8,8,0,0,0-7.94,9l23.15,193A16,16,0,0,0,87.1,240h81.8a16,16,0,0,0,15.89-14.09L207.94,33A8,8,0,0,0,206,26.69ZM191,40,188.1,64H67.9L65,40Z"/></symbol>
+    <symbol id="i-open" viewBox="0 0 256 256"><path d="M228,104a12,12,0,0,1-24,0V69l-59.51,59.51a12,12,0,0,1-17-17L187,52H152a12,12,0,0,1,0-24h64a12,12,0,0,1,12,12Zm-44,24a12,12,0,0,0-12,12v64H52V84h64a12,12,0,0,0,0-24H48A20,20,0,0,0,28,80V208a20,20,0,0,0,20,20H176a20,20,0,0,0,20-20V140A12,12,0,0,0,184,128Z"/></symbol>
+  </svg>
+
+  <p class="banner" id="offline" role="status" hidden>연결이 끊겼어요. 계속 이러면 QR을 다시 찍어 주세요.</p>
+  <button class="banner" id="newer" hidden></button>
+
+  <!-- 1. 시작 -->
+  <main class="screen" id="start" hidden>
+    <div class="hero" aria-hidden="true"><img src="/web/glass.webp" alt="" width="780" height="720"></div>
+    <div class="top">
+      <h1 tabindex="-1">자리를 비우시나요?</h1>
+      <p>돌아올 때까지 잔을 보고 있다가,<br>확인할 일이 생기면 이 휴대폰으로 알려 드려요.</p>
+    </div>
+    <ul class="notes">
+      <li><svg class="icon" aria-hidden="true"><use href="#i-no-camera"/></svg><p><strong>사진과 영상은 저장하지 않아요</strong> 카메라는 잔 주변만 봐요.</p></li>
+      <li><svg class="icon" aria-hidden="true"><use href="#i-phone"/></svg><p><strong>이 화면을 켜 두면 알림이 바로 와요</strong> 화면이 꺼졌다면 다시 열 때 놓친 알림을 보여 드려요.</p></li>
+      <li><svg class="icon" aria-hidden="true"><use href="#i-note"/></svg><p><strong>알림이 없어도 안전하다는 뜻은 아니에요</strong></p></li>
+    </ul>
+    <div class="bottom">
+      <p class="small" id="no-camera" hidden>카메라가 연결되지 않아 지금은 시작할 수 없어요.</p>
+      <button class="primary" id="leave">자리 비움</button>
+    </div>
+  </main>
+
+  <!-- 2. 다른 휴대폰이 이미 시작했을 때 -->
+  <main class="screen" id="busy" hidden>
+    <div class="middle">
+      <div class="hero" aria-hidden="true"><img src="/web/glass.webp" alt="" width="780" height="720"></div>
+      <div class="top">
+        <h1 tabindex="-1">이미 감시 중이에요</h1>
+        <p>알림은 감시를 시작한 휴대폰에서만 볼 수 있어요.</p>
+      </div>
+    </div>
+  </main>
+
+  <!-- 3. 감시 중, 그리고 감시가 끝난 뒤의 정리. 불빛은 guest.js가 data-light로 바꾼다: on, off, lost -->
+  <main class="screen" id="list" data-light="off" hidden>
+    <div class="hero" aria-hidden="true">
+      <img class="off" src="/web/glass.webp" alt="" width="780" height="720">
+      <img class="on" src="/web/glass-lit.webp" alt="" width="780" height="720">
+      <img class="lost" src="/web/ring.webp" alt="" width="780" height="720">
+    </div>
+    <div class="top">
+      <h1 id="list-title" tabindex="-1"></h1>
+      <p class="clock" id="list-clock"></p>
+      <p class="small" id="list-period"></p>
+    </div>
+    <p class="advice" id="list-advice" hidden><svg class="icon" aria-hidden="true"><use href="#i-stop"/></svg><span>확인되기 전에는 마시지 마세요</span></p>
+    <ul class="rows" id="list-alerts"></ul>
+    <dl class="facts">
+      <div><dt>감지된 접근</dt><dd id="list-found"></dd></div>
+      <div><dt>잔을 확인하지 못한 시간</dt><dd id="list-gap"></dd></div>
+    </dl>
+    <p class="small">알림이 없어도 안전하다는 뜻은 아니에요. 카메라가 본 범위에서 감지된 것만 알려 드려요.</p>
+    <div class="bottom">
+      <button class="primary" id="return">돌아왔어요</button>
+      <button class="primary" id="leave-again">다시 자리 비움</button>
+    </div>
+  </main>
+
+  <!-- 4. 알림. 색은 guest.js가 body의 data-tone으로 바꾼다: red(L2), amber(L1), unseen(관찰 불가) -->
+  <main class="screen" id="alert" hidden>
+    <div class="hero low" id="alert-siren" aria-hidden="true">
+      <picture class="red">
+        <source media="(prefers-reduced-motion: reduce)" srcset="/web/light-red-still.webp">
+        <img src="/web/light-red.webp" alt="" width="520" height="334">
+      </picture>
+      <picture class="amber">
+        <source media="(prefers-reduced-motion: reduce)" srcset="/web/light-amber-still.webp">
+        <img src="/web/light-amber.webp" alt="" width="520" height="334">
+      </picture>
+    </div>
+    <div class="hero low" id="alert-hidden" aria-hidden="true"><img src="/web/ring-near.webp" alt="" width="702" height="450"></div>
+    <div class="top">
+      <p class="label" id="alert-label"></p>
+      <h1 id="alert-title" tabindex="-1"></h1>
+      <p class="advice"><svg class="icon" aria-hidden="true"><use href="#i-stop"/></svg><span id="alert-advice"></span></p>
+      <p class="small" id="alert-time"></p>
+      <button class="link" id="others" hidden></button>
+    </div>
+    <div class="grid" id="helps">
+      <button data-help="report"><svg class="icon" aria-hidden="true"><use href="#i-report"/></svg><span>신고하고<br>싶어요</span></button>
+      <button data-help="nearby"><svg class="icon" aria-hidden="true"><use href="#i-nearby"/></svg><span>의심 가는 사람이<br>옆에 있어요</span></button>
+      <button data-help="check"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><span>약이 들었는지<br>확인하고 싶어요</span></button>
+      <button data-help="drank"><svg class="icon" aria-hidden="true"><use href="#i-drank"/></svg><span>이미<br>마셨어요</span></button>
+    </div>
+    <form id="ask">
+      <input id="question" maxlength="200" autocomplete="off" enterkeyhint="send" aria-label="직접 질문하기" placeholder="다른 게 궁금하세요?">
+      <button>보내기</button>
+    </form>
+    <div class="links">
+      <button class="link" id="mine"></button>
+      <button class="link" id="alert-return">돌아왔어요</button>
+      <button class="link" id="to-list">목록으로</button>
+    </div>
+  </main>
+
+  <!-- 5. 도움 답변 -->
+  <main class="screen" id="answer" hidden>
+    <div class="asked">
+      <p class="small" id="answer-about"></p>
+      <h1 id="answer-title" tabindex="-1"></h1>
+    </div>
+    <!-- 119 안내는 AI가 쓰지 않는 고정 문구이고, 답변을 기다리지 않고 먼저 보여 준다. -->
+    <div class="emergency" id="emergency" hidden>
+      <p><strong>어지럽거나 몸이 이상하면 바로 119에 전화하세요.</strong></p>
+      <p>혼자 있지 말고 믿을 수 있는 사람에게 알리세요.</p>
+    </div>
+    <div aria-live="polite">
+      <p class="loading" id="answer-loading">공식 문서에서 찾고 있어요</p>
+      <div id="answer-card">
+        <p id="answer-text"></p>
+        <ol id="answer-steps"></ol>
+      </div>
+    </div>
+    <button id="retry">다시 시도</button>
+    <p class="small" id="answer-fake">임시 답변이에요. RAG를 연결하면 문서에서 찾은 답으로 바뀌어요.</p>
+    <div class="sources" id="answer-sources"></div>
+    <details id="answer-quotes">
+      <summary>근거가 된 문단 보기</summary>
+      <div id="quotes"></div>
+    </details>
+    <div class="bottom">
+      <div class="grid calls">
+        <button data-call="112">112 <small>경찰</small></button>
+        <button data-call="119">119 <small>구급</small></button>
+      </div>
+      <button class="link" id="home">처음으로</button>
+    </div>
+  </main>
+
+  <p class="toast" id="toast" role="status" hidden></p>
+</body>
+</html>
