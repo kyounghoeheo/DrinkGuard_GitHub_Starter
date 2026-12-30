@@ -12,7 +12,7 @@
 | 허경회 | [RAG](tasks/prd-rag.md) | [문서, 검색, 출처 평가](tasks/tasks-prd-rag.md) |
 | 이준혁 | [서버·화면·통신](tasks/prd-server-web.md) | [세션, 알림, QR, 연동](tasks/tasks-prd-server-web.md) |
 
-세 파트 모두 최신 `main`에서 브랜치를 만든 뒤 변경한 파일만 올립니다. 예를 들어 RAG 자료를 추가하면 `feat/rag-docs` 브랜치에서 문서와 검증 질문을 함께 PR로 올립니다.
+세 파트 모두 최신 `main`에서 브랜치를 만든 뒤 변경한 파일만 올립니다. 예를 들어 RAG 자료를 추가하면 `feat/rag-docs` 브랜치에서 문서와 검증 질문을 함께 PR로 올립니다. [자동 검사](.github/workflows/ci.yml)는 모의 입력으로 세 파트의 연결을 확인합니다.
 
 처음 참여하는 팀원은 복제한 폴더의 [docs/START.html](docs/START.html)을 브라우저로 열면 담당 파트별 브랜치 명령을 복사할 수 있습니다.
 

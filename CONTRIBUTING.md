@@ -58,14 +58,14 @@ git push -u origin HEAD
 ```
 
 1. GitHub의 **Compare & pull request**에서 base를 `main`으로 정하고 작업 브랜치와 비교한다. 이슈와 작업 번호, 변경 이유, 시험 결과를 적는다.
-2. 로컬 자동 검사 결과와 다른 팀원 한 명의 검토를 확인한다. 공통 규격이 바뀌면 영향을 받는 파트 담당자에게 검토를 요청한다. 보완할 때는 같은 브랜치에 추가 커밋하고 `git push`한다.
+2. [자동 검사](.github/workflows/ci.yml)의 `drinkguard-ci`와 다른 팀원 한 명의 검토를 확인한다. 공통 규격이 바뀌면 영향을 받는 파트 담당자에게 검토를 요청한다. 보완할 때는 같은 브랜치에 추가 커밋하고 `git push`한다.
 3. 통과한 PR을 병합한 뒤 각자 `git switch main`과 `git pull --ff-only origin main`으로 내려받는다. 진행 중인 브랜치는 1단계의 `git merge origin/main`으로 동기화한다.
 
 검토 인원과 검사 통과를 GitHub에서 강제하려면 저장소 관리자가 main 규칙에 해당 조건을 따로 지정해야 한다. 이 문서는 팀의 협업 절차를 설명한다.
 
 ### 자동 검사 범위
 
-Python 3.12에서 `uv sync --locked --no-group vision --group ci`를 실행한다. 이후 `uv run --no-sync python -m vision.handoff.check`와 `uv run --no-sync python -m pytest -q -rs`로 합성 장면, 모의 NPU, 오프라인 검색과 화면을 검사한다. Linux에서는 Xvfb로 Tk 창을 열 수 있다. 카메라, 실물 휴대폰, 외부 NPU는 별도 실측 항목이다.
+Python 3.12에서 `uv sync --locked --no-group vision --group ci`를 실행한다. 이후 `uv run --no-sync python -m vision.handoff.check`와 `uv run --no-sync python -m pytest -q -rs`로 합성 장면, 모의 NPU, 오프라인 검색과 화면을 검사한다. Linux에서는 Xvfb로 Tk 창을 연다. 카메라, 실물 휴대폰, 외부 NPU는 별도 실측 항목이다.
 
 ## 4. 문제가 생긴 변경 되돌리기
 

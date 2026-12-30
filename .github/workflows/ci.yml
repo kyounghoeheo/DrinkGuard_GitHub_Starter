@@ -1,0 +1,50 @@
+name: DrinkGuard
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main, 'feat/**', 'fix/**', 'chore/**', 'docs/**', 'revert/**']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: drinkguard-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: drinkguard-ci
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      CAMERA: fake
+      RAG: fake
+      TUNNEL: '0'
+      REAL_CALLS: '0'
+      ANONYMIZED_TELEMETRY: 'False'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+        with:
+          python-version: '3.12'
+      - name: 저장소 파일과 문서 연결 확인
+        run: python tools/check_repo.py
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          version: '0.13.15'
+          enable-cache: false
+      - name: 창 시험 환경과 오프라인 시험 의존성 설치
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y xvfb xauth libgl1 libglib2.0-0t64
+          uv sync --locked --no-group vision --group ci
+      - name: 카메라 신호와 사진 묶음 확인
+        run: uv run --no-sync python -m vision.handoff.check
+      - name: 세 파트와 연동 시험
+        run: |
+          xvfb-run -a uv run --no-sync python -c 'import tkinter as tk; tk.Tk().destroy()'
+          xvfb-run -a uv run --no-sync python -m pytest -q -rs
