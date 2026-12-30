@@ -1,4 +1,4 @@
-"""추가한 문서(07~20)와 답하지 않기로 한 질문 시험. 키 없이 돌아간다."""
+"""추가한 문서와 팀 안내, 답하지 않기로 한 질문 시험. 키 없이 돌아간다."""
 
 import re
 
@@ -39,6 +39,39 @@ def test_no_foreign_emergency_number(rag_settings):
 )
 def test_normal_question_is_not_blocked(question):
     assert not guard.unknowable(question)
+
+
+def test_app_guide_is_not_called_official(rag_settings):
+    answer = Rag(rag_settings).answer(HelpRequest(topic="question", question="사장님한테도 알림 가요?"))
+    assert [s.doc_id for s in answer.sources] == ["app"]
+    assert "공식 문서는 아니에요" in answer.text
+
+
+def test_app_question_still_cannot_name_drug(rag_settings):
+    answer = Rag(rag_settings).answer(HelpRequest(topic="question", question="이 앱이 무슨 약인지 알려줘요?"))
+    assert "알 수 없습니다" in answer.sources[0].quote
+
+
+def test_first_points_to_real_chunks(rag_settings):
+    ids = {c.id for c in Rag(rag_settings).chunks}
+    for pattern, wanted in prompts.FIRST:
+        re.compile(pattern)
+        assert set(wanted) <= ids, pattern
+
+
+@pytest.mark.parametrize(
+    "question, chunk",
+    [
+        ("119에 무엇을 말해야 해요?", "환자가 발생한 위치"),
+        ("옆 사람이 정신을 잃었어요", "반드시 119에 연락"),
+        ("검사는 어떻게 받아요?", "해바라기센터에 방문"),
+        ("알바생이 다 마신 줄 알고 컵을 치웠어요", "직원에게 남은 잔과 병을"),
+        ("술병 뚜껑이 이미 따져 있어요", "가게에서 내준 것이 맞는지"),
+    ],
+)
+def test_common_situation_gets_right_passage_first(rag_settings, question, chunk):
+    answer = Rag(rag_settings).answer(HelpRequest(topic="question", question=question))
+    assert chunk in answer.sources[0].quote
 
 
 def test_mistaken_report_is_not_promised(rag_settings):

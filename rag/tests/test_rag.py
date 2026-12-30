@@ -142,10 +142,11 @@ def test_rngd_gets_no_endpoint_key(rag_settings):
     assert set(sent) == {("127.0.0.1", False), ("endpoint.access.furiosa.dev", True)}
 
 
-def test_documents_are_originals(rag_settings):
+def test_only_marked_documents_are_summaries(rag_settings):
     rag = Rag(rag_settings)
     assert {c.doc_id for c in rag.chunks} >= {f"doc{n}" for n in range(1, 7)}
-    assert not any(c.summary for c in rag.chunks)
+    # 표와 책자는 옮겨 적을 수 없어 요약했다. 화면에 요약본이라고 표시된다.
+    assert {c.doc_id for c in rag.chunks if c.summary} == {"doc23", "doc24", "doc32"}
 
 
 def test_follow_up_question(rag_settings):

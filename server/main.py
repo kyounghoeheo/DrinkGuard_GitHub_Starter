@@ -16,6 +16,7 @@ from .access import Table
 
 WEB = config.ROOT / "web"
 GuestFile = Literal[
+    "about.html", "situations.html",
     "guest.js", "table.js", "style.css", "icon.svg", "wanted-sans.woff2",
     "glass.webp", "glass-lit.webp", "ring.webp", "ring-near.webp",
     "light-red.webp", "light-red-still.webp", "light-amber.webp", "light-amber-still.webp",
